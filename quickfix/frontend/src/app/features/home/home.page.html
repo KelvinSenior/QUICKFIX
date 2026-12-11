@@ -1,0 +1,112 @@
+<section class="hero">
+  <div class="qf-container hero-grid">
+    <div class="hero-copy">
+      <p class="qf-eyebrow">Home services across Ghana</p>
+      <h1>Reliable professionals for <span class="highlight">every fix.</span></h1>
+      <p class="lead">
+        Book verified electricians, plumbers, carpenters, cleaners and more, with clear prices in
+        GH₵ and real availability.
+      </p>
+
+      <div class="hero-actions">
+        @switch (auth.user()?.role) {
+          @case ('professional') {
+            <a qfButton variant="primary" size="lg" routerLink="/pro">
+              Open your dashboard <qf-icon name="arrow-right" [size]="18" />
+            </a>
+          }
+          @case ('customer') {
+            <a qfButton variant="secondary" size="lg" routerLink="/account">Your account</a>
+          }
+          @case ('admin') {
+            <a qfButton variant="secondary" size="lg" routerLink="/account">Your account</a>
+          }
+          @default {
+            <a qfButton variant="accent" size="lg" routerLink="/auth/register">
+              Create a free account
+            </a>
+            <a
+              qfButton
+              variant="secondary"
+              size="lg"
+              routerLink="/auth/register"
+              [queryParams]="{ as: 'professional' }"
+            >
+              Join as a professional
+            </a>
+          }
+        }
+      </div>
+
+      <ul class="assurances">
+        <li><qf-icon name="badge-check" [size]="18" /> Admin-verified pros</li>
+        <li><qf-icon name="wallet" [size]="18" /> Mobile Money, card or cash</li>
+        <li><qf-icon name="star" [size]="18" /> Reviews from real bookings</li>
+      </ul>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <img src="brand/quickfix-logo.webp" alt="" width="720" height="500" />
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="qf-container">
+    <div class="section-head">
+      <h2>Services on Quickfix</h2>
+      <p>Skilled trades for homes, offices and vehicles.</p>
+    </div>
+    <ul class="trades">
+      @for (trade of trades; track trade.name) {
+        <li class="trade">
+          <span class="trade-icon"><qf-icon [name]="trade.icon" [size]="26" /></span>
+          {{ trade.name }}
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="qf-container">
+    <div class="section-head">
+      <h2>How Quickfix works</h2>
+    </div>
+    <ol class="steps">
+      @for (step of steps; track step.title; let i = $index) {
+        <li class="step">
+          <span class="step-number">{{ i + 1 }}</span>
+          <qf-icon class="step-icon" [name]="step.icon" [size]="24" />
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+@if (!auth.isAuthenticated()) {
+  <section class="section">
+    <div class="qf-container">
+      <div class="pro-band">
+        <div>
+          <h2>Are you a skilled professional?</h2>
+          <p>
+            Get bookings from customers near you, set your own prices and working hours, and
+            track your earnings in one place.
+          </p>
+        </div>
+        <a
+          qfButton
+          variant="accent"
+          size="lg"
+          routerLink="/auth/register"
+          [queryParams]="{ as: 'professional' }"
+        >
+          Become a Quickfix pro
+        </a>
+      </div>
+    </div>
+  </section>
+}

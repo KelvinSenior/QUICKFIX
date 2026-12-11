@@ -1,0 +1,96 @@
+@use 'mixins' as qf;
+
+// Text inputs share one look. Applied by the qfInput directive.
+.qf-input {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 var(--qf-space-4);
+  font: inherit;
+  font-size: var(--qf-text-base); // 16px stops iOS zooming on focus
+  color: var(--qf-color-text);
+  background: var(--qf-color-surface);
+  border: 1px solid var(--qf-color-border-strong);
+  border-radius: var(--qf-radius-md);
+  box-shadow: var(--qf-shadow-xs);
+  transition:
+    border-color var(--qf-duration-fast) var(--qf-ease),
+    box-shadow var(--qf-duration-fast) var(--qf-ease);
+  appearance: none;
+
+  &::placeholder {
+    color: var(--qf-gray-400);
+  }
+
+  &:hover:not(:disabled, [readonly]) {
+    border-color: var(--qf-gray-400);
+  }
+
+  &:focus {
+    @include qf.focus-ring;
+    border-color: var(--qf-color-primary);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--qf-color-danger);
+
+    &:focus {
+      box-shadow: var(--qf-focus-ring-danger);
+    }
+  }
+
+  &:disabled,
+  &[readonly] {
+    color: var(--qf-color-text-secondary);
+    background: var(--qf-color-surface-muted);
+    box-shadow: none;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+textarea.qf-input {
+  min-height: 120px;
+  padding-block: var(--qf-space-3);
+  resize: vertical;
+}
+
+.qf-form-stack {
+  display: grid;
+  gap: var(--qf-space-5);
+}
+
+.qf-form-row {
+  display: grid;
+  gap: var(--qf-space-5);
+
+  @include qf.up(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+// Icon button that sits inside an input (see PasswordToggleDirective).
+.qf-password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--qf-color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--qf-radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--qf-color-text);
+    background: var(--qf-color-surface-sunken);
+  }
+
+  &:focus-visible {
+    @include qf.focus-ring;
+  }
+}

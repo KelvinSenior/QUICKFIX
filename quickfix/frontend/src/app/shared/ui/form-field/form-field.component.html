@@ -1,0 +1,17 @@
+<label class="label" [attr.for]="control().id">
+  {{ label() }}
+  @if (optional()) {
+    <span class="optional">Optional</span>
+  }
+</label>
+
+<div class="control">
+  <ng-content />
+  <div class="suffix"><ng-content select="[qfFieldSuffix]" /></div>
+</div>
+
+@if (error(); as message) {
+  <p class="message message--error" [id]="errorId()" aria-live="polite">{{ message }}</p>
+} @else if (hint()) {
+  <p class="message" [id]="hintId()">{{ hint() }}</p>
+}

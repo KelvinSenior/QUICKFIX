@@ -1,0 +1,66 @@
+// Shared by the sign-in, registration and password pages.
+:host {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+}
+
+.page-head {
+  margin-bottom: var(--qf-space-8);
+
+  h1 {
+    margin-bottom: var(--qf-space-2);
+    font-size: var(--qf-text-3xl);
+  }
+
+  p {
+    color: var(--qf-color-text-secondary);
+  }
+}
+
+form {
+  display: grid;
+  gap: var(--qf-space-5);
+}
+
+qf-alert {
+  margin-bottom: var(--qf-space-5);
+}
+
+.inline-link {
+  justify-self: end;
+  margin-top: calc(var(--qf-space-2) * -1);
+  font-size: var(--qf-text-sm);
+}
+
+.switch {
+  margin-top: var(--qf-space-8);
+  font-size: var(--qf-text-sm);
+  color: var(--qf-color-text-secondary);
+  text-align: center;
+}
+
+.success-panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--qf-space-4);
+  text-align: center;
+
+  .success-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    color: var(--qf-color-primary);
+    background: var(--qf-color-primary-soft);
+    border-radius: 50%;
+  }
+
+  h1 {
+    font-size: var(--qf-text-2xl);
+  }
+
+  p {
+    color: var(--qf-color-text-secondary);
+  }
+}

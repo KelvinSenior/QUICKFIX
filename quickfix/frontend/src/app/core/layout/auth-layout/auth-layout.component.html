@@ -1,0 +1,35 @@
+<div class="layout">
+  <aside class="brand" aria-label="About Quickfix">
+    <div class="brand-inner">
+      <img
+        class="brand-logo"
+        src="brand/quickfix-logo.webp"
+        alt="Quickfix logo"
+        width="720"
+        height="500"
+      />
+      <h2 class="brand-title">Reliable professionals for every fix.</h2>
+      <ul class="promises">
+        @for (item of promises; track item.title) {
+          <li>
+            <span class="promise-icon"><qf-icon [name]="item.icon" [size]="20" /></span>
+            <div>
+              <p class="promise-title">{{ item.title }}</p>
+              <p class="promise-text">{{ item.text }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content" id="main">
+    <div class="content-top">
+      <qf-logo [height]="36" />
+    </div>
+    <div class="content-body">
+      <router-outlet />
+    </div>
+    <p class="content-footer">© SKS Labs · Quickfix</p>
+  </main>
+</div>

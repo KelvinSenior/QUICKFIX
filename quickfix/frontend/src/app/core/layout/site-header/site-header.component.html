@@ -1,0 +1,78 @@
+<header class="header">
+  <div class="qf-container bar">
+    <qf-logo [height]="38" />
+
+    <nav class="nav" aria-label="Main">
+      @if (auth.user(); as user) {
+        @if (user.role === 'professional') {
+          <a
+            qfButton
+            variant="ghost"
+            class="desktop-only"
+            routerLink="/pro"
+            routerLinkActive="is-active"
+          >
+            <qf-icon name="dashboard" [size]="18" />
+            Dashboard
+          </a>
+        }
+
+        <button
+          type="button"
+          class="account-trigger"
+          [cdkMenuTriggerFor]="accountMenu"
+          aria-label="Account menu"
+        >
+          <qf-avatar [name]="user.full_name" [size]="34" />
+          <span class="account-name desktop-only">{{ user.first_name }}</span>
+          <qf-icon class="desktop-only" name="chevron-down" [size]="16" />
+        </button>
+
+        <ng-template #accountMenu>
+          <div class="menu" cdkMenu>
+            <div class="menu-header">
+              <qf-avatar [name]="user.full_name" [size]="40" />
+              <div class="menu-identity">
+                <p class="menu-name">{{ user.full_name }}</p>
+                <p class="menu-email">{{ user.email }}</p>
+              </div>
+            </div>
+            @if (user.role === 'professional') {
+              <a class="menu-item" cdkMenuItem routerLink="/pro">
+                <qf-icon name="dashboard" [size]="18" /> Pro dashboard
+              </a>
+            }
+            <a class="menu-item" cdkMenuItem routerLink="/account">
+              <qf-icon name="user" [size]="18" /> Account settings
+            </a>
+            <hr />
+            <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="signOut()">
+              <qf-icon name="log-out" [size]="18" /> Sign out
+            </button>
+            @if (user.role !== 'customer') {
+              <div class="menu-footer">
+                <qf-badge [tone]="user.role === 'admin' ? 'accent' : 'info'">
+                  {{ user.role === 'admin' ? 'Administrator' : 'Service professional' }}
+                </qf-badge>
+              </div>
+            }
+          </div>
+        </ng-template>
+      } @else {
+        <a
+          qfButton
+          variant="ghost"
+          class="desktop-only"
+          routerLink="/auth/register"
+          [queryParams]="{ as: 'professional' }"
+        >
+          Become a pro
+        </a>
+        <a qfButton variant="ghost" routerLink="/auth/login">Sign in</a>
+        <a qfButton variant="primary" class="desktop-only" routerLink="/auth/register">
+          Get started
+        </a>
+      }
+    </nav>
+  </div>
+</header>

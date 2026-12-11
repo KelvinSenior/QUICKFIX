@@ -1,0 +1,55 @@
+@use 'mixins' as qf;
+
+:host {
+  @include qf.up(md) {
+    display: none;
+  }
+}
+
+.bottom-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-around;
+  height: calc(var(--qf-bottom-nav-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-top: 1px solid var(--qf-color-border);
+}
+
+.item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--qf-text-xs);
+  font-weight: var(--qf-weight-semibold);
+  color: var(--qf-gray-500);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--qf-color-text);
+    text-decoration: none;
+  }
+
+  &.active {
+    color: var(--qf-color-primary);
+
+    .icon {
+      background: var(--qf-color-primary-soft);
+    }
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 30px;
+  border-radius: var(--qf-radius-full);
+  transition: background var(--qf-duration-base) var(--qf-ease);
+}

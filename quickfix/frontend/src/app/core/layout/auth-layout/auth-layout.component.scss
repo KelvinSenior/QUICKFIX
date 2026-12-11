@@ -1,0 +1,108 @@
+@use 'mixins' as qf;
+
+.layout {
+  display: grid;
+  min-height: 100dvh;
+
+  @include qf.up(lg) {
+    grid-template-columns: minmax(420px, 5fr) 7fr;
+  }
+}
+
+// ----- brand panel
+.brand {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(120% 80% at 50% 20%, rgb(31 87 214 / 0.35), transparent 60%),
+    linear-gradient(180deg, #0b1630 0%, var(--qf-blue-950) 100%);
+
+  @include qf.up(lg) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.brand-inner {
+  width: min(440px, 100% - 4rem);
+  padding: var(--qf-space-12) 0;
+}
+
+.brand-logo {
+  width: 100%;
+  height: auto;
+  margin: 0 auto var(--qf-space-8);
+  // Fade the artwork's dark backdrop into the panel instead of showing a hard edge.
+  mask-image: radial-gradient(closest-side, #000 68%, transparent 100%);
+}
+
+.brand-title {
+  margin-bottom: var(--qf-space-8);
+  font-size: var(--qf-text-3xl);
+  font-weight: var(--qf-weight-bold);
+  letter-spacing: -0.02em;
+}
+
+.promises {
+  display: grid;
+  gap: var(--qf-space-5);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: var(--qf-space-4);
+  }
+}
+
+.promise-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--qf-sky-400);
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--qf-radius-md);
+}
+
+.promise-title {
+  font-weight: var(--qf-weight-semibold);
+}
+
+.promise-text {
+  font-size: var(--qf-text-sm);
+  color: rgb(255 255 255 / 0.72);
+}
+
+// ----- form side
+.content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: var(--qf-space-6) var(--qf-space-4);
+  background: var(--qf-color-surface);
+
+  @include qf.up(md) {
+    padding: var(--qf-space-8) var(--qf-space-12);
+  }
+}
+
+.content-body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--qf-space-10) 0;
+}
+
+.content-footer {
+  font-size: var(--qf-text-sm);
+  color: var(--qf-color-text-muted);
+  text-align: center;
+}

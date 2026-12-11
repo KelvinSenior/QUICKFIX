@@ -1,0 +1,54 @@
+:host {
+  display: grid;
+  align-content: start; // stay top-aligned when a neighbour in the row is taller
+  gap: var(--qf-space-2);
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--qf-space-2);
+  font-size: var(--qf-text-sm);
+  font-weight: var(--qf-weight-semibold);
+  color: var(--qf-color-text);
+}
+
+.optional {
+  font-size: var(--qf-text-xs);
+  font-weight: var(--qf-weight-regular);
+  color: var(--qf-color-text-muted);
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.suffix {
+  position: absolute;
+  right: var(--qf-space-2);
+  display: flex;
+  align-items: center;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// Leave room for a suffix button inside the input.
+.control:has(.suffix:not(:empty)) ::ng-deep .qf-input {
+  padding-right: 48px;
+}
+
+.message {
+  margin: 0;
+  font-size: var(--qf-text-sm);
+  color: var(--qf-color-text-muted);
+}
+
+.message--error {
+  color: var(--qf-color-danger);
+  font-weight: var(--qf-weight-medium);
+}

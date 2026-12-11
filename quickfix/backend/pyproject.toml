@@ -1,0 +1,19 @@
+[tool.pytest.ini_options]
+python_files = ["test_*.py"]
+# --ds is explicit because Docker Compose exports DJANGO_SETTINGS_MODULE=...dev, and
+# pytest-django would otherwise prefer that environment variable.
+addopts = "--ds=config.settings.test --reuse-db -p no:cacheprovider"
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106"]  # test passwords
+"config/settings/test.py" = ["S105"]

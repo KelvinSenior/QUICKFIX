@@ -1,0 +1,101 @@
+<div class="qf-container page">
+  <header class="identity">
+    <qf-avatar [name]="user().full_name" [size]="72" />
+    <div>
+      <h1>{{ user().full_name }}</h1>
+      <p class="email">{{ user().email }}</p>
+      <qf-badge [tone]="user().role === 'customer' ? 'neutral' : 'info'">{{ roleLabel() }}</qf-badge>
+    </div>
+  </header>
+
+  <div class="cards">
+    <section class="qf-card card" aria-labelledby="personal-heading">
+      <div class="card-head">
+        <qf-icon name="user" />
+        <div>
+          <h2 id="personal-heading">Personal information</h2>
+          <p>How professionals and our team will address and reach you.</p>
+        </div>
+      </div>
+
+      @if (profileError(); as message) {
+        <qf-alert tone="danger">{{ message }}</qf-alert>
+      }
+
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+        <div class="qf-form-row">
+          <qf-form-field label="First name">
+            <input qfInput formControlName="first_name" autocomplete="given-name" />
+          </qf-form-field>
+          <qf-form-field label="Last name">
+            <input qfInput formControlName="last_name" autocomplete="family-name" />
+          </qf-form-field>
+        </div>
+        <div class="qf-form-row">
+          <qf-form-field label="Phone number" [optional]="user().role !== 'professional'">
+            <input qfInput type="tel" formControlName="phone_number" autocomplete="tel" />
+          </qf-form-field>
+          <qf-form-field label="Email address">
+            <input qfInput type="email" [value]="user().email" readonly />
+          </qf-form-field>
+        </div>
+        <div class="actions">
+          <button
+            qfButton
+            type="submit"
+            [loading]="savingProfile()"
+            [disabled]="profileForm.pristine"
+          >
+            Save changes
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="qf-card card" aria-labelledby="password-heading">
+      <div class="card-head">
+        <qf-icon name="lock" />
+        <div>
+          <h2 id="password-heading">Password</h2>
+          <p>Changing your password signs you out on every other device.</p>
+        </div>
+      </div>
+
+      @if (passwordError(); as message) {
+        <qf-alert tone="danger">{{ message }}</qf-alert>
+      }
+
+      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+        <div class="qf-form-row">
+          <qf-form-field label="Current password">
+            <input qfInput type="password" formControlName="current_password" autocomplete="current-password" />
+          </qf-form-field>
+          <qf-form-field label="New password" hint="At least 10 characters.">
+            <input qfInput #pw type="password" formControlName="new_password" autocomplete="new-password" />
+            <button qfFieldSuffix [qfPasswordToggle]="pw" #toggle="qfPasswordToggle">
+              <qf-icon [name]="toggle.visible() ? 'eye-off' : 'eye'" [size]="18" />
+            </button>
+          </qf-form-field>
+        </div>
+        <div class="actions">
+          <button qfButton type="submit" variant="secondary" [loading]="savingPassword()">
+            Update password
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="qf-card card card--row" aria-labelledby="session-heading">
+      <div class="card-head">
+        <qf-icon name="log-out" />
+        <div>
+          <h2 id="session-heading">Sign out</h2>
+          <p>Sign out of Quickfix on this device.</p>
+        </div>
+      </div>
+      <button qfButton type="button" variant="secondary" [loading]="signingOut()" (click)="signOut()">
+        Sign out
+      </button>
+    </section>
+  </div>
+</div>

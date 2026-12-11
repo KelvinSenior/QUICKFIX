@@ -1,0 +1,37 @@
+<div class="qf-container page">
+  <header class="head">
+    <p class="qf-eyebrow">Professional dashboard</p>
+    <h1>Welcome, {{ user().first_name }}</h1>
+    <p>{{ user().professional?.display_name }}</p>
+  </header>
+
+  <section class="qf-card status" aria-labelledby="verification-heading">
+    <div class="status-icon"><qf-icon name="shield-check" [size]="26" /></div>
+    <div class="status-body">
+      <div class="status-title">
+        <h2 id="verification-heading">Verification</h2>
+        <qf-badge [tone]="status().tone">{{ status().label }}</qf-badge>
+      </div>
+      <p>{{ status().text }}</p>
+    </div>
+  </section>
+
+  <section class="qf-card checklist" aria-labelledby="checklist-heading">
+    <h2 id="checklist-heading">Getting ready for your first booking</h2>
+    <ol>
+      @for (item of checklist(); track item.title) {
+        <li [class.done]="item.done">
+          <qf-icon
+            [name]="item.done ? 'circle-check' : 'circle-dashed'"
+            [size]="22"
+            [label]="item.done ? 'Done' : 'Not started'"
+          />
+          <div>
+            <p class="item-title">{{ item.title }}</p>
+            <p class="item-text">{{ item.text }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+</div>
