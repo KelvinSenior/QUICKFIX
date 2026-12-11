@@ -1,0 +1,110 @@
+<a class="back" routerLink="/admin/verifications"><qf-icon name="arrow-left" [size]="16" /> All submissions</a>
+
+@if (error(); as message) {
+  <qf-alert tone="danger" title="We couldn't load this submission">{{ message }}</qf-alert>
+} @else if (detail(); as d) {
+  <header class="head">
+    <qf-avatar [name]="d.professional.display_name" [src]="d.professional.photo" [size]="64" />
+    <div class="head-text">
+      <div class="title-row">
+        <h1>{{ d.professional.display_name }}</h1>
+        <qf-badge [tone]="tone[d.status]">{{ d.status_label }}</qf-badge>
+      </div>
+      <p>{{ d.professional.full_name }} · {{ d.professional.email }} · {{ d.professional.phone_number }}</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="main">
+      <section class="qf-card card" aria-labelledby="docs-heading">
+        <h2 id="docs-heading">Documents</h2>
+        @if (documentError(); as message) {
+          <qf-alert tone="warning">{{ message }}</qf-alert>
+        }
+        <div class="docs">
+          @for (item of documents(); track item.doc.id) {
+            <figure class="doc">
+              @if (item.isPdf) {
+                <iframe [src]="item.safeUrl" [title]="item.doc.kind_label"></iframe>
+              } @else {
+                <a [href]="item.safeUrl" target="_blank" rel="noopener">
+                  <img [src]="item.safeUrl" [alt]="item.doc.kind_label" />
+                </a>
+              }
+              <figcaption>{{ item.doc.kind_label }}</figcaption>
+            </figure>
+          } @empty {
+            @for (doc of d.documents; track doc.id) {
+              <qf-skeleton height="200px" radius="var(--qf-radius-md)" />
+            }
+          }
+        </div>
+      </section>
+
+      <section class="qf-card card" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">Profile</h2>
+        <dl class="facts">
+          <div><dt>Headline</dt><dd>{{ d.profile.headline || '–' }}</dd></div>
+          <div><dt>Based in</dt><dd>{{ d.profile.base_locality }}, {{ d.profile.base_region_label }}</dd></div>
+          <div><dt>Experience</dt><dd>{{ d.profile.years_experience }} years</dd></div>
+          <div><dt>Skills</dt><dd>{{ d.profile.skills.join(', ') || '–' }}</dd></div>
+        </dl>
+        <p class="bio">{{ d.profile.bio }}</p>
+
+        <h3>Services</h3>
+        <ul class="plain">
+          @for (o of d.profile.offerings; track o.id) {
+            <li><span>{{ o.title }}</span><span class="muted">{{ o | price }}</span></li>
+          }
+        </ul>
+
+        <h3>Service areas</h3>
+        <ul class="plain">
+          @for (a of d.profile.service_areas; track a.locality) {
+            <li><span>{{ a.locality }}, {{ a.region_label }}</span><span class="muted">{{ a.radius_km }} km</span></li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="qf-card card" aria-labelledby="identity-heading">
+        <h2 id="identity-heading">Identity</h2>
+        <dl class="facts stacked">
+          <div><dt>Document</dt><dd>{{ d.id_type_label }}</dd></div>
+          <div><dt>Number</dt><dd class="mono">{{ d.id_number }}</dd></div>
+          @if (d.business_registration_number) {
+            <div><dt>Business registration</dt><dd class="mono">{{ d.business_registration_number }}</dd></div>
+          }
+          <div><dt>Submitted</dt><dd>{{ d.submitted_at | date: 'd MMM y, HH:mm' }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="qf-card card decision" aria-labelledby="decision-heading">
+        <h2 id="decision-heading">Decision</h2>
+        @if (d.status === 'pending') {
+          <p class="muted">Check that the name and photo match the profile and that the document is valid.</p>
+          <button qfButton type="button" block [loading]="deciding() === 'approve'" [disabled]="!!deciding()" (click)="approve()">
+            <qf-icon name="badge-check" [size]="18" /> Approve
+          </button>
+          <button qfButton variant="secondary" type="button" block [loading]="deciding() === 'reject'" [disabled]="!!deciding()" (click)="reject()">
+            Reject…
+          </button>
+        } @else {
+          <p>
+            {{ d.status_label }} by {{ d.reviewed_by ?? 'an administrator' }}
+            on {{ d.reviewed_at | date: 'd MMM y, HH:mm' }}.
+          </p>
+          @if (d.rejection_reason) {
+            <blockquote>{{ d.rejection_reason }}</blockquote>
+          }
+        }
+      </section>
+    </aside>
+  </div>
+} @else {
+  <div class="loading" aria-busy="true" aria-label="Loading submission">
+    <qf-skeleton height="4rem" width="60%" />
+    <qf-skeleton height="24rem" radius="var(--qf-radius-lg)" />
+  </div>
+}

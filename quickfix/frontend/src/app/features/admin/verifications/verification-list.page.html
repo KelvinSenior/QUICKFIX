@@ -1,0 +1,70 @@
+<qf-page-header
+  eyebrow="Administration"
+  title="Professional verification"
+  description="Review identity documents and profiles before professionals can take bookings. Every decision is recorded in the audit log."
+/>
+
+<nav class="tabs" aria-label="Submission status">
+  @for (tab of tabs; track tab.status) {
+    <a
+      [routerLink]="[]"
+      [queryParams]="{ status: tab.status }"
+      [class.active]="current() === tab.status"
+      [attr.aria-current]="current() === tab.status ? 'page' : null"
+    >
+      {{ tab.label }}
+      @if (current() === tab.status && result(); as r) {
+        <span class="count">{{ r.count }}</span>
+      }
+    </a>
+  }
+</nav>
+
+@if (error(); as message) {
+  <qf-alert tone="danger" title="We couldn't load submissions">{{ message }}</qf-alert>
+} @else if (result(); as r) {
+  @if (r.results.length) {
+    <ul class="qf-list">
+      @for (item of r.results; track item.id) {
+        <li>
+          <a class="qf-card row" [routerLink]="['/admin/verifications', item.id]">
+            <qf-avatar [name]="item.professional.display_name" [src]="item.professional.photo" [size]="44" />
+            <div class="who">
+              <p class="name">{{ item.professional.display_name }}</p>
+              <p class="meta">{{ item.professional.full_name }} · {{ item.professional.email }}</p>
+            </div>
+            <div class="facts">
+              <span>{{ item.id_type_label }}</span>
+              <span>{{ (item.reviewed_at ?? item.submitted_at) | date: 'd MMM y, HH:mm' }}</span>
+            </div>
+            <qf-badge [tone]="tone[item.status]">{{ item.status_label }}</qf-badge>
+            <qf-icon class="chevron" name="chevron-right" [size]="18" />
+          </a>
+        </li>
+      }
+    </ul>
+    @if (r.previous || r.next) {
+      <div class="pager">
+        <button qfButton variant="secondary" size="sm" type="button" [disabled]="!r.previous" (click)="goTo(pageNumber() - 1)">
+          Previous
+        </button>
+        <span>Page {{ pageNumber() }}</span>
+        <button qfButton variant="secondary" size="sm" type="button" [disabled]="!r.next" (click)="goTo(pageNumber() + 1)">
+          Next
+        </button>
+      </div>
+    }
+  } @else {
+    <qf-empty-state
+      icon="circle-check"
+      [title]="current() === 'pending' ? 'Nothing waiting for review' : 'No submissions here yet'"
+      [description]="current() === 'pending' ? 'New submissions from professionals will appear here.' : ''"
+    />
+  }
+} @else {
+  <div class="qf-list" aria-busy="true" aria-label="Loading submissions">
+    @for (i of [1, 2, 3]; track i) {
+      <qf-skeleton height="76px" radius="var(--qf-radius-lg)" />
+    }
+  </div>
+}

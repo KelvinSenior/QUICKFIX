@@ -1,0 +1,34 @@
+<div class="qf-container layout">
+  <nav class="nav" aria-label="Dashboard sections">
+    <p class="nav-title">Your business</p>
+    <ul>
+      @for (section of sections(); track section.link) {
+        <li>
+          <a
+            [routerLink]="section.link"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: section.exact }"
+            #rla="routerLinkActive"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+          >
+            <qf-icon [name]="section.icon" [size]="18" />
+            <span class="label">{{ section.label }}</span>
+            @if (section.done === true) {
+              <qf-icon class="done" name="circle-check" [size]="16" label="Done" />
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="content">
+    @if (store.error(); as error) {
+      <qf-alert tone="danger" title="We couldn't load your profile">
+        {{ error.detail }}
+        <button type="button" class="retry" (click)="store.load(true)">Try again</button>
+      </qf-alert>
+    }
+    <router-outlet />
+  </div>
+</div>

@@ -1,0 +1,126 @@
+<a class="back" routerLink="/pro/services"><qf-icon name="arrow-left" [size]="16" /> All services</a>
+
+<qf-page-header
+  [title]="isNew() ? 'Add a service' : (offering()?.display_title ?? 'Edit service')"
+  [description]="isNew() ? 'Pick a service from the catalogue and tell customers how you charge.' : 'Changes appear on your public profile as soon as you save.'"
+/>
+
+@if (loadError(); as message) {
+  <qf-alert tone="danger" title="We couldn't load this service">{{ message }}</qf-alert>
+} @else if (loading()) {
+  <qf-skeleton height="28rem" radius="var(--qf-radius-lg)" />
+} @else {
+  @if (formError(); as message) {
+    <qf-alert tone="danger">{{ message }}</qf-alert>
+  }
+
+  <form class="qf-card card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <qf-form-field label="Service">
+      <select qfInput formControlName="service_id">
+        @if (isNew()) {
+          <option value="" disabled>Choose from the catalogue</option>
+          @for (group of groups(); track group.category) {
+            <optgroup [label]="group.category">
+              @for (service of group.services; track service.id) {
+                <option [value]="service.id">{{ service.name }}</option>
+              }
+            </optgroup>
+          }
+        } @else {
+          <option [value]="offering()?.service?.id">{{ offering()?.service?.name }}</option>
+        }
+      </select>
+    </qf-form-field>
+
+    <qf-form-field label="Listing title" optional hint="Leave blank to use the service name.">
+      <input qfInput formControlName="title" maxlength="120" placeholder="e.g. Same-day socket repairs" />
+    </qf-form-field>
+
+    <fieldset class="pricing">
+      <legend>How you charge</legend>
+      <div class="qf-segmented">
+        @for (model of pricingModels; track model.value) {
+          <label>
+            <input type="radio" formControlName="pricing_model" [value]="model.value" />
+            {{ model.label }}
+          </label>
+        }
+      </div>
+      <p class="pricing-hint">
+        @for (model of pricingModels; track model.value) {
+          @if (model.value === pricingModel()) {
+            {{ model.hint }}
+          }
+        }
+      </p>
+    </fieldset>
+
+    <div class="qf-form-row">
+      @if (pricingModel() !== 'quote') {
+        <qf-form-field [label]="pricingModel() === 'hourly' ? 'Price per hour' : 'Price'">
+          <div class="qf-input-prefix">
+            <span aria-hidden="true">GH₵</span>
+            <input qfInput type="number" min="1" max="100000" step="0.01" formControlName="price" inputmode="decimal" />
+          </div>
+        </qf-form-field>
+      }
+      <qf-form-field label="Typical duration" hint="Used to size booking slots.">
+        <select qfInput formControlName="duration_minutes">
+          @for (d of durations; track d.value) {
+            <option [ngValue]="d.value">{{ d.label }}</option>
+          }
+        </select>
+      </qf-form-field>
+    </div>
+
+    <qf-form-field label="Description" optional hint="What's included, what customers should prepare, any guarantees.">
+      <textarea qfInput formControlName="description" rows="5" maxlength="2000"></textarea>
+    </qf-form-field>
+
+    <label class="qf-switch">
+      <input type="checkbox" role="switch" formControlName="is_active" />
+      Show this service to customers
+    </label>
+
+    <div class="actions">
+      <a qfButton variant="ghost" routerLink="/pro/services">Cancel</a>
+      <button qfButton type="submit" [loading]="saving()">{{ isNew() ? 'Add service' : 'Save changes' }}</button>
+    </div>
+  </form>
+
+  @if (offering(); as current) {
+    <section class="qf-card card" aria-labelledby="photos-heading">
+      <div>
+        <h2 id="photos-heading">Photos of your work</h2>
+        <p class="muted">Up to {{ maxPhotos }} photos. Real results from past jobs help customers choose you.</p>
+      </div>
+      @if (photoError(); as message) {
+        <qf-alert tone="danger">{{ message }}</qf-alert>
+      }
+      <ul class="photos">
+        @for (photo of current.photos; track photo.id) {
+          <li>
+            <img [src]="photo.url" [alt]="photo.caption || 'Work photo for ' + current.display_title" loading="lazy" />
+            <button type="button" class="remove" (click)="removePhoto(photo.id)" aria-label="Remove photo">
+              <qf-icon name="x" [size]="16" />
+            </button>
+          </li>
+        }
+        @if (current.photos.length < maxPhotos) {
+          <li class="add">
+            <label for="offering-photo">
+              @if (photoBusy()) {
+                <qf-spinner [size]="22" label="Uploading photo" />
+              } @else {
+                <qf-icon name="sparkles" [size]="22" />
+                <span>Add photo</span>
+              }
+            </label>
+            <input id="offering-photo" type="file" accept="image/jpeg,image/png,image/webp"
+                   class="qf-visually-hidden" [disabled]="photoBusy()" (change)="addPhoto($event)" />
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

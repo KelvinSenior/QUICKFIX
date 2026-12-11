@@ -4,16 +4,16 @@
 
     <nav class="nav" aria-label="Main">
       @if (auth.user(); as user) {
-        @if (user.role === 'professional') {
+        @if (user.role === 'professional' || user.role === 'admin') {
           <a
             qfButton
             variant="ghost"
             class="desktop-only"
-            routerLink="/pro"
+            [routerLink]="user.role === 'admin' ? '/admin' : '/pro'"
             routerLinkActive="is-active"
           >
-            <qf-icon name="dashboard" [size]="18" />
-            Dashboard
+            <qf-icon [name]="user.role === 'admin' ? 'shield-check' : 'dashboard'" [size]="18" />
+            {{ user.role === 'admin' ? 'Admin' : 'Dashboard' }}
           </a>
         }
 
@@ -40,6 +40,11 @@
             @if (user.role === 'professional') {
               <a class="menu-item" cdkMenuItem routerLink="/pro">
                 <qf-icon name="dashboard" [size]="18" /> Pro dashboard
+              </a>
+            }
+            @if (user.role === 'admin') {
+              <a class="menu-item" cdkMenuItem routerLink="/admin">
+                <qf-icon name="shield-check" [size]="18" /> Administration
               </a>
             }
             <a class="menu-item" cdkMenuItem routerLink="/account">

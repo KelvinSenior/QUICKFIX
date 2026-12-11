@@ -1,0 +1,101 @@
+<qf-page-header
+  title="Your profile"
+  description="This is what customers see before they book you. A clear photo and an honest description build trust."
+/>
+
+@if (store.profile(); as profile) {
+  <section class="qf-card card photo-card" aria-labelledby="photo-heading">
+    <div class="photo">
+      @if (photoBusy()) {
+        <div class="photo-busy"><qf-spinner [size]="28" label="Uploading photo" /></div>
+      }
+      <qf-avatar [name]="profile.display_name" [src]="profile.photo" [size]="96" />
+    </div>
+    <div class="photo-text">
+      <h2 id="photo-heading">Profile photo</h2>
+      <p>A friendly, well-lit photo of your face. Customers are more likely to book a face they can see.</p>
+      @if (photoError(); as message) {
+        <p class="photo-error" role="alert">{{ message }}</p>
+      }
+      <div class="photo-actions">
+        <label class="upload" for="photo-input">
+          {{ profile.photo ? 'Change photo' : 'Upload photo' }}
+        </label>
+        <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp"
+               class="qf-visually-hidden" [disabled]="photoBusy()" (change)="pickPhoto($event)" />
+        @if (profile.photo) {
+          <button qfButton variant="ghost" size="sm" type="button" [disabled]="photoBusy()" (click)="removePhoto()">
+            Remove
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (formError(); as message) {
+    <qf-alert tone="danger">{{ message }}</qf-alert>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="qf-card card" aria-labelledby="about-heading">
+      <h2 id="about-heading">About you</h2>
+      <div class="qf-form-row">
+        <qf-form-field label="Display name" hint="Your name or your business name.">
+          <input qfInput formControlName="display_name" autocomplete="organization" />
+        </qf-form-field>
+        <qf-form-field label="Registered business name" optional>
+          <input qfInput formControlName="business_name" />
+        </qf-form-field>
+      </div>
+      <qf-form-field label="Headline" hint="One line, e.g. “Certified electrician serving Accra for 9 years”.">
+        <input qfInput formControlName="headline" maxlength="120" />
+      </qf-form-field>
+      <qf-form-field label="About your work" [hint]="bioLength() + ' characters · at least ' + minBio + '. Your experience, training and how you work.'">
+        <textarea qfInput formControlName="bio" rows="6" maxlength="2000"></textarea>
+      </qf-form-field>
+      <div class="qf-form-row">
+        <qf-form-field label="Years of experience">
+          <input qfInput type="number" min="0" max="70" formControlName="years_experience" inputmode="numeric" />
+        </qf-form-field>
+      </div>
+      <qf-tag-input
+        formControlName="skills"
+        label="Skills"
+        placeholder="e.g. House wiring, then press Enter"
+        hint="Specialities and certifications customers search for."
+      />
+    </section>
+
+    <section class="qf-card card" aria-labelledby="base-heading">
+      <h2 id="base-heading">Where you're based</h2>
+      <p class="card-intro">Shown on your profile. Add every area you travel to under “Service areas”.</p>
+      <div class="qf-form-row">
+        <qf-form-field label="Town or neighbourhood">
+          <input qfInput formControlName="base_locality" placeholder="e.g. East Legon" autocomplete="address-level2" />
+        </qf-form-field>
+        <qf-form-field label="Region">
+          <select qfInput formControlName="base_region">
+            <option value="" disabled>Choose a region</option>
+            @for (region of regions; track region.value) {
+              <option [value]="region.value">{{ region.label }}</option>
+            }
+          </select>
+        </qf-form-field>
+      </div>
+    </section>
+
+    <section class="qf-card card" aria-labelledby="bookings-heading">
+      <h2 id="bookings-heading">New bookings</h2>
+      <label class="qf-switch">
+        <input type="checkbox" role="switch" formControlName="is_accepting_bookings" />
+        Accepting new bookings
+      </label>
+      <p class="card-intro">Turn this off when you're fully booked or away. Your profile stays visible.</p>
+    </section>
+
+    <div class="save-bar">
+      <p>{{ form.dirty ? 'You have unsaved changes.' : 'All changes saved.' }}</p>
+      <button qfButton type="submit" [loading]="saving()" [disabled]="!form.dirty">Save profile</button>
+    </div>
+  </form>
+}

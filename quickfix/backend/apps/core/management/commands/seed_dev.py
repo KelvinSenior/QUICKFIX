@@ -12,6 +12,8 @@ from django.db import transaction
 
 from apps.accounts import services as account_services
 from apps.accounts.models import Role, User
+from apps.professionals.dev_seed import seed_professionals
+from apps.services.dev_seed import seed_catalogue
 
 SEED_PASSWORD_ENV = "SEED_PASSWORD"  # noqa: S105 - the variable's name, not a password
 
@@ -21,11 +23,9 @@ CUSTOMERS = [
     ("efua.asante@example.com", "Efua", "Asante", None),
 ]
 
-PROFESSIONALS = [
-    ("kofi.djan@example.com", "Kofi", "Djan", "+233244000101", "Djan Electricals"),
-    ("yaw.boateng@example.com", "Yaw", "Boateng", "+233244000102", "Boateng Plumbing Works"),
-    ("akosua.adjei@example.com", "Akosua", "Adjei", "+233244000103", ""),
-]
+# Professionals with full profiles live in apps/professionals/dev_seed.py. This one stays
+# a fresh account so the onboarding flow can be tried.
+ONBOARDING_PROFESSIONAL = ("akosua.adjei@example.com", "Akosua", "Adjei", "+233244000103", "")
 
 
 class Command(BaseCommand):
@@ -60,16 +60,20 @@ class Command(BaseCommand):
                 )
                 created += 1
 
-        for email, first, last, phone, business in PROFESSIONALS:
-            if not User.objects.filter(email=email).exists():
-                account_services.register_professional(
-                    email=email, password=password, first_name=first, last_name=last,
-                    phone_number=phone, business_name=business,
-                )
-                created += 1
+        email, first, last, phone, business = ONBOARDING_PROFESSIONAL
+        if not User.objects.filter(email=email).exists():
+            account_services.register_professional(
+                email=email, password=password, first_name=first, last_name=last,
+                phone_number=phone, business_name=business,
+            )
+            created += 1
+
+        catalogue = seed_catalogue()
+        professionals = seed_professionals(password)
 
         total = User.objects.count()
         self.stdout.write(self.style.SUCCESS(
-            f"Seed complete: {created} accounts created, {total} in total. "
+            f"Seed complete: {created} accounts created ({total} in total), "
+            f"{catalogue} catalogue entries, {professionals} professional profiles filled in. "
             f"Roles: {', '.join(Role.values)}. Sign in with any seeded email."
         ))

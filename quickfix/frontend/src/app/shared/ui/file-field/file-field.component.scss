@@ -1,0 +1,106 @@
+:host {
+  display: grid;
+  gap: var(--qf-space-2);
+}
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--qf-text-sm);
+  font-weight: var(--qf-weight-semibold);
+}
+
+.optional {
+  font-size: var(--qf-text-xs);
+  font-weight: var(--qf-weight-regular);
+  color: var(--qf-color-text-muted);
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: var(--qf-space-3);
+  padding: var(--qf-space-3) var(--qf-space-4);
+  background: var(--qf-color-surface-muted);
+  border: 1px dashed var(--qf-color-border-strong);
+  border-radius: var(--qf-radius-md);
+  transition: border-color var(--qf-duration-fast) var(--qf-ease);
+
+  &:focus-within {
+    border-color: var(--qf-color-primary);
+    box-shadow: var(--qf-focus-ring);
+  }
+
+  &.has-file {
+    background: var(--qf-color-success-soft);
+    border-style: solid;
+    border-color: #bbf7d0;
+
+    .box-icon {
+      color: var(--qf-color-success);
+    }
+  }
+
+  &.invalid {
+    border-color: var(--qf-color-danger);
+  }
+}
+
+.box-icon {
+  color: var(--qf-color-text-muted);
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--qf-text-sm);
+  font-weight: var(--qf-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: var(--qf-text-xs);
+  color: var(--qf-color-text-muted);
+}
+
+.pick {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-size: var(--qf-text-sm);
+  font-weight: var(--qf-weight-semibold);
+  color: var(--qf-color-text);
+  background: var(--qf-color-surface);
+  border: 1px solid var(--qf-color-border-strong);
+  border-radius: var(--qf-radius-full);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--qf-color-surface-sunken);
+  }
+}
+
+.clear {
+  display: inline-flex;
+  padding: 6px;
+  color: var(--qf-color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--qf-radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--qf-color-text);
+    background: var(--qf-color-surface-sunken);
+  }
+}
+
+.error {
+  font-size: var(--qf-text-sm);
+  font-weight: var(--qf-weight-medium);
+  color: var(--qf-color-danger);
+}

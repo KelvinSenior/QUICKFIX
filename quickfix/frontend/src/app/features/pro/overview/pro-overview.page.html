@@ -1,37 +1,62 @@
-<div class="qf-container page">
+@if (store.profile(); as profile) {
   <header class="head">
     <p class="qf-eyebrow">Professional dashboard</p>
-    <h1>Welcome, {{ user().first_name }}</h1>
-    <p>{{ user().professional?.display_name }}</p>
+    <h1>{{ profile.display_name }}</h1>
+    <p>{{ profile.headline || 'Add a headline so customers know what you do best.' }}</p>
   </header>
 
-  <section class="qf-card status" aria-labelledby="verification-heading">
-    <div class="status-icon"><qf-icon name="shield-check" [size]="26" /></div>
-    <div class="status-body">
-      <div class="status-title">
-        <h2 id="verification-heading">Verification</h2>
-        <qf-badge [tone]="status().tone">{{ status().label }}</qf-badge>
+  @if (status(); as s) {
+    <section class="qf-card status" aria-labelledby="verification-heading">
+      <div class="status-icon"><qf-icon name="shield-check" [size]="26" /></div>
+      <div class="status-body">
+        <div class="status-title">
+          <h2 id="verification-heading">Verification</h2>
+          <qf-badge [tone]="s.tone">{{ s.label }}</qf-badge>
+        </div>
+        <p>{{ s.text }}</p>
       </div>
-      <p>{{ status().text }}</p>
-    </div>
-  </section>
-
-  <section class="qf-card checklist" aria-labelledby="checklist-heading">
-    <h2 id="checklist-heading">Getting ready for your first booking</h2>
-    <ol>
-      @for (item of checklist(); track item.title) {
-        <li [class.done]="item.done">
-          <qf-icon
-            [name]="item.done ? 'circle-check' : 'circle-dashed'"
-            [size]="22"
-            [label]="item.done ? 'Done' : 'Not started'"
-          />
-          <div>
-            <p class="item-title">{{ item.title }}</p>
-            <p class="item-text">{{ item.text }}</p>
-          </div>
-        </li>
+      @if (canSubmit()) {
+        <a qfButton variant="accent" routerLink="/pro/verification">Submit for verification</a>
+      } @else if (profile.verification_status === 'approved') {
+        <div class="stats" aria-label="Your record">
+          <span><strong>{{ profile.completed_jobs_count }}</strong> jobs</span>
+          <span><strong>{{ profile.rating_count ? profile.rating_average : '–' }}</strong> rating</span>
+        </div>
       }
-    </ol>
-  </section>
-</div>
+    </section>
+  }
+
+  @if (profile.verification_status !== 'approved') {
+    <section class="qf-card checklist" aria-labelledby="checklist-heading">
+      <div class="checklist-head">
+        <h2 id="checklist-heading">Getting ready for your first booking</h2>
+        <span class="progress">{{ progress() }} of {{ steps().length }} done</span>
+      </div>
+      <div class="bar" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0"
+           [attr.aria-valuemax]="steps().length" aria-labelledby="checklist-heading">
+        <span [style.width.%]="(progress() / steps().length) * 100"></span>
+      </div>
+      <ol>
+        @for (step of steps(); track step.title) {
+          <li [class.done]="step.done">
+            <qf-icon [name]="step.done ? 'circle-check' : 'circle-dashed'" [size]="22"
+                     [label]="step.done ? 'Done' : 'To do'" />
+            <div class="step-text">
+              <p class="item-title">{{ step.title }}</p>
+              <p class="item-text">{{ step.text }}</p>
+            </div>
+            @if (!step.done) {
+              <a qfButton variant="secondary" size="sm" [routerLink]="step.link">{{ step.action }}</a>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+} @else if (store.loading()) {
+  <div class="loading" aria-busy="true" aria-label="Loading your dashboard">
+    <qf-skeleton height="2.5rem" width="50%" />
+    <qf-skeleton height="7rem" radius="var(--qf-radius-lg)" />
+    <qf-skeleton height="16rem" radius="var(--qf-radius-lg)" />
+  </div>
+}

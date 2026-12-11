@@ -52,10 +52,13 @@ services:
 
   backend:
     <<: *backend
-    command: >
-      sh -c "python manage.py migrate --noinput &&
-             uvicorn config.asgi:application --host 0.0.0.0 --port 8000
-             --reload --reload-dir /app/apps --reload-dir /app/config"
+    # Exec form: one argument list, so no YAML line folding can split the command.
+    command:
+      - sh
+      - -c
+      - >-
+        python manage.py migrate --noinput && exec uvicorn config.asgi:application
+        --host 0.0.0.0 --port 8000 --reload --reload-dir /app/apps --reload-dir /app/config
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}

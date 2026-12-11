@@ -1,0 +1,128 @@
+<qf-page-header
+  title="Verification"
+  description="Every Quickfix professional is checked by our team before customers can book them. Your documents are only seen by Quickfix reviewers."
+/>
+
+@if (loadError(); as message) {
+  <qf-alert tone="danger" title="We couldn't load your verification">{{ message }}</qf-alert>
+} @else {
+  @switch (mode()) {
+    @case ('loading') {
+      <qf-skeleton height="20rem" radius="var(--qf-radius-lg)" />
+    }
+
+    @case ('approved') {
+      <section class="qf-card state">
+        <span class="state-icon success"><qf-icon name="badge-check" [size]="30" /></span>
+        <h2>You're verified</h2>
+        <p>
+          Your profile is live and customers can book you.
+          @if (store.profile()?.verified_at; as at) {
+            Verified on {{ at | date: 'd MMMM y' }}.
+          }
+        </p>
+      </section>
+    }
+
+    @case ('pending') {
+      <section class="qf-card state">
+        <span class="state-icon warning"><qf-icon name="clock" [size]="30" /></span>
+        <h2>Your details are being reviewed</h2>
+        <p>Reviews usually take one to two working days. We'll email you as soon as there's a decision.</p>
+        @if (latest(); as v) {
+          <dl class="summary">
+            <div><dt>Submitted</dt><dd>{{ v.submitted_at | date: 'd MMM y, HH:mm' }}</dd></div>
+            <div><dt>Document</dt><dd>{{ v.id_type_label }} · {{ v.id_number }}</dd></div>
+            <div><dt>Files</dt><dd>{{ v.documents.length }} uploaded</dd></div>
+          </dl>
+        }
+      </section>
+    }
+
+    @case ('blocked') {
+      <qf-alert tone="danger" title="Your profile is suspended">
+        Customers can't see your profile while it's suspended. Contact Quickfix support to resolve this.
+      </qf-alert>
+    }
+
+    @case ('incomplete') {
+      <section class="qf-card state">
+        <span class="state-icon"><qf-icon name="shield-check" [size]="30" /></span>
+        <h2>Finish setting up first</h2>
+        <p>Before you submit, complete these so our team can review your full profile:</p>
+        <ul class="todo">
+          @if (!store.completion()?.profile) {
+            <li><a routerLink="/pro/profile">Complete your profile</a>: photo, headline, bio and base location</li>
+          }
+          @if (!store.completion()?.services) {
+            <li><a routerLink="/pro/services">Add at least one service</a> with your price</li>
+          }
+          @if (!store.completion()?.service_areas) {
+            <li><a routerLink="/pro/areas">Add at least one service area</a></li>
+          }
+        </ul>
+      </section>
+    }
+
+    @case ('form') {
+      @if (latest()?.status === 'rejected') {
+        <qf-alert tone="warning" title="Changes needed before we can approve you">
+          {{ latest()?.rejection_reason }}
+        </qf-alert>
+      }
+      @if (formError(); as message) {
+        <qf-alert tone="danger">{{ message }}</qf-alert>
+      }
+
+      <form class="qf-card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <section aria-labelledby="id-heading">
+          <h2 id="id-heading">Your identity document</h2>
+          <div class="qf-form-row">
+            <qf-form-field label="Document type">
+              <select qfInput formControlName="id_type">
+                @for (type of idTypes; track type.value) {
+                  <option [value]="type.value">{{ type.label }}</option>
+                }
+              </select>
+            </qf-form-field>
+            <qf-form-field label="Document number" [hint]="'As printed, e.g. ' + example()">
+              <input qfInput formControlName="id_number" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            </qf-form-field>
+          </div>
+          <div class="files">
+            <qf-file-field formControlName="id_front" label="Front of the document" required
+                           [error]="fileError('id_front')" />
+            <qf-file-field formControlName="id_back" label="Back of the document" />
+            <qf-file-field formControlName="selfie" label="Photo of you holding the document" required
+                           hint="Your face and the document both clearly visible"
+                           accept="image/jpeg,image/png,image/webp" acceptLabel="JPG, PNG or WebP" [maxMb]="5"
+                           [error]="fileError('selfie')" />
+          </div>
+        </section>
+
+        <section aria-labelledby="business-heading">
+          <h2 id="business-heading">Business and qualifications <span class="optional">Optional</span></h2>
+          <p class="muted">Registered businesses and certified tradespeople get a stronger profile.</p>
+          <qf-form-field label="Business registration number" optional>
+            <input qfInput formControlName="business_registration_number" autocomplete="off" />
+          </qf-form-field>
+          <div class="files">
+            <qf-file-field formControlName="business_certificate" label="Business registration certificate" />
+            <qf-file-field formControlName="trade_certificate" label="Trade or professional certificate" />
+          </div>
+        </section>
+
+        <p class="privacy">
+          <qf-icon name="lock" [size]="16" />
+          Documents are stored privately and only Quickfix reviewers can open them. They are never shown to customers.
+        </p>
+
+        <div class="actions">
+          <button qfButton variant="accent" size="lg" type="submit" [loading]="submitting()">
+            Submit for verification
+          </button>
+        </div>
+      </form>
+    }
+  }
+}

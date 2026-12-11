@@ -1,11 +1,15 @@
 import secrets
 
+from django.core.files.base import ContentFile
 from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 
 from apps.accounts.models import User
+from apps.core.exceptions import ServiceError
 
-from .models import ProfessionalProfile
+from .models import ProfessionalProfile, ServiceArea
+
+MAX_SERVICE_AREAS = 10
 
 
 def _candidate_slug(name: str) -> str:
@@ -28,3 +32,45 @@ def create_professional_profile(*, user: User, business_name: str = "") -> Profe
             # A random-suffix collision is very unlikely; retry with a new suffix.
             continue
     raise RuntimeError("Could not allocate a unique professional profile slug.")
+
+
+def _delete_file_after_commit(field_file) -> None:
+    """Remove a replaced file only once the database change is committed."""
+    if not field_file:
+        return
+    storage, name = field_file.storage, field_file.name
+    transaction.on_commit(lambda: storage.delete(name))
+
+
+@transaction.atomic
+def set_profile_photo(*, profile: ProfessionalProfile, image: ContentFile) -> ProfessionalProfile:
+    _delete_file_after_commit(profile.photo)  # captures the old name before it changes
+    profile.photo.save(image.name, image, save=False)
+    profile.save(update_fields=["photo", "updated_at"])
+    return profile
+
+
+@transaction.atomic
+def remove_profile_photo(*, profile: ProfessionalProfile) -> ProfessionalProfile:
+    if profile.photo:
+        _delete_file_after_commit(profile.photo)
+        profile.photo = ""
+        profile.save(update_fields=["photo", "updated_at"])
+    return profile
+
+
+@transaction.atomic
+def add_service_area(*, profile: ProfessionalProfile, **fields) -> ServiceArea:
+    # Lock the profile so two simultaneous requests can't both pass the limit check.
+    ProfessionalProfile.objects.select_for_update().get(pk=profile.pk)
+    if profile.service_areas.count() >= MAX_SERVICE_AREAS:
+        raise ServiceError(
+            f"You can list up to {MAX_SERVICE_AREAS} service areas.", code="limit_reached"
+        )
+    try:
+        with transaction.atomic():
+            return ServiceArea.objects.create(professional=profile, **fields)
+    except IntegrityError as exc:
+        raise ServiceError(
+            "You already cover this area.", code="duplicate", field="locality"
+        ) from exc

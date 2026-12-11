@@ -47,7 +47,9 @@ export class BottomNavComponent {
     const home: NavItem =
       user?.role === 'professional'
         ? { label: 'Dashboard', icon: 'dashboard', link: '/pro', exact: false }
-        : { label: 'Home', icon: 'home', link: '/', exact: true };
+        : user?.role === 'admin'
+          ? { label: 'Admin', icon: 'shield-check', link: '/admin', exact: false }
+          : { label: 'Home', icon: 'home', link: '/', exact: true };
     const account: NavItem = user
       ? { label: 'Account', icon: 'user', link: '/account', exact: false }
       : { label: 'Sign in', icon: 'user', link: '/auth/login', exact: false };

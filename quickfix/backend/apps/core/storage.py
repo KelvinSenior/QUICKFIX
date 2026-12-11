@@ -2,11 +2,20 @@ from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 
 
-def private_storage() -> FileSystemStorage:
+class PrivateFileStorage(FileSystemStorage):
     """
-    Storage for sensitive files (identity documents). It has no base URL, so a file's
-    URL can never be generated or served directly; access goes through API views that
-    check permissions and stream the file. Used as a callable so tests can point
-    PRIVATE_MEDIA_ROOT elsewhere.
+    Storage for sensitive files (identity documents) outside MEDIA_ROOT.
+
+    These files have no public URL: url() raises, so no serializer or template can
+    accidentally link to one. (A plain FileSystemStorage with base_url=None would fall
+    back to MEDIA_URL.) Access goes through API views that check permissions and stream
+    the file.
     """
-    return FileSystemStorage(location=settings.PRIVATE_MEDIA_ROOT, base_url=None)
+
+    def url(self, name):
+        raise ValueError("Private files have no public URL; serve them through a checked view.")
+
+
+def private_storage() -> PrivateFileStorage:
+    """Used as a callable so tests can point PRIVATE_MEDIA_ROOT elsewhere."""
+    return PrivateFileStorage(location=settings.PRIVATE_MEDIA_ROOT)

@@ -5,8 +5,8 @@ Status of each phase. A phase is "done" only when its features run end to end an
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Project setup, database, authentication, user roles | **Done** |
-| 2 | Service categories, services, professional profiles, verification approval | Next |
-| 3 | Homepage, search and discovery | Planned |
+| 2 | Service categories, services, professional profiles, verification approval | **Done** |
+| 3 | Homepage, search and discovery | Next |
 | 4 | Professional dashboard, availability management | Planned |
 | 5 | Booking engine and appointments | Planned |
 | 6 | Payments (Paystack) and financial records | Planned |
@@ -55,6 +55,48 @@ Status of each phase. A phase is "done" only when its features run end to end an
 **Verified manually:** the full stack ran in Docker. Through the dev proxy:
 - sign-in, refresh rotation, rejection of a replayed refresh token, rejection without CSRF, and sign-out all behaved correctly;
 - the pages were screenshot-checked at 1440 px and 390 px.
+
+## Phase 2: what was delivered
+
+**Backend**
+- New apps:
+  - `services`: categories, catalogue services, professionals' offerings with fixed, hourly or quote pricing, and work photos;
+  - `locations`: Ghana's 16 regions and distance maths.
+- `ProfessionalProfile` extended with headline, bio, photo, experience, skills, base location, an "accepting bookings" switch and denormalised rating and job counts.
+- Service areas (locality, region, radius), unique per professional and capped at 10.
+- Verification workflow:
+  - submission with an ID and selfie, allowed only once the profile, services and areas are complete;
+  - admin approve or reject, with a required reason;
+  - audit log entries and decision emails through Celery;
+  - resubmission after rejection, with full history kept.
+- Public visibility enforced in one place (approved and active only). Contact details and coordinates are never public.
+- Upload pipeline: images re-encoded and EXIF/GPS stripped; PDFs detected by signature; ID documents in private storage with no URL, streamed only to admins ([decision 0006](decisions/0006-uploads-and-private-files.md)).
+- Development catalogue of 9 trades and 36 services, plus professionals in every state of onboarding.
+- 109 pytest tests, up from 48.
+
+**Frontend**
+- Professional dashboard with section navigation:
+  - overview with status and progress checklist;
+  - profile editor (photo upload, skills tags, region, accepting-bookings switch, unsaved-changes guard);
+  - services list and editor (catalogue picker, segmented pricing model, GH₵ price, duration, work photos);
+  - service areas;
+  - verification (document uploads, reviewer feedback, pending and verified states).
+- Admin area:
+  - verification queue with status tabs and paging;
+  - review page with the documents (fetched with the token), the profile, services and areas;
+  - approve confirmation, and a reject dialog that requires a reason.
+- Shared components: confirm and custom dialogs, file picker, tag input, page header, empty state, skeletons, cedi, price and duration formatting, switch, segmented control.
+- 65 Vitest tests, up from 46.
+
+**Verified manually:** a full end-to-end run in Edge against the Docker stack:
+1. A fresh professional completed their profile, added a service with a photo, added two areas and submitted their ID.
+2. An admin opened the documents, confirmed the reject dialog requires a reason, and approved.
+3. The approval appeared in the audit log, the email went out through the worker, and the professional saw "Verified".
+4. Private document paths return 404 through the public media URL.
+
+**Also fixed along the way:**
+- Backend auto-reload in Docker never worked. YAML line folding split the uvicorn command, so the `--reload` flag was dropped.
+- Category ordering is now explicit, because Django ignores `Meta.ordering` on aggregate queries.
 
 ### Phase 1 follow-ups carried forward
 - Email address verification (the `email_verified_at` field exists; the flow is planned with notifications in Phase 7).

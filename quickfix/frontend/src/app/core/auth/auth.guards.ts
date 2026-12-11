@@ -12,6 +12,7 @@ export function homePathFor(user: User): string {
     case 'professional':
       return '/pro';
     case 'admin':
+      return '/admin';
     case 'customer':
     default:
       return '/';

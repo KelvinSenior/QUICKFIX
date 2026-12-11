@@ -1,0 +1,106 @@
+@use 'mixins' as qf;
+
+.layout {
+  display: grid;
+  gap: var(--qf-space-6);
+  padding-top: var(--qf-space-6);
+
+  @include qf.up(lg) {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--qf-space-10);
+    padding-top: var(--qf-space-10);
+  }
+}
+
+.nav {
+  // Mobile: horizontal scrolling tabs. Desktop: sticky sidebar.
+  margin-inline: calc(var(--qf-space-4) * -1);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  @include qf.up(lg) {
+    position: sticky;
+    top: calc(var(--qf-header-height) + var(--qf-space-6));
+    align-self: start;
+    margin: 0;
+    overflow: visible;
+  }
+
+  ul {
+    display: flex;
+    gap: var(--qf-space-1);
+    padding: 0 var(--qf-space-4);
+    margin: 0;
+    list-style: none;
+
+    @include qf.up(lg) {
+      flex-direction: column;
+      padding: 0;
+    }
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--qf-space-3);
+    padding: var(--qf-space-2) var(--qf-space-3);
+    font-size: var(--qf-text-sm);
+    font-weight: var(--qf-weight-semibold);
+    color: var(--qf-color-text-secondary);
+    white-space: nowrap;
+    border-radius: var(--qf-radius-md);
+
+    &:hover {
+      color: var(--qf-color-text);
+      text-decoration: none;
+      background: var(--qf-color-surface-sunken);
+    }
+
+    &.active {
+      color: var(--qf-color-primary);
+      background: var(--qf-color-primary-soft);
+    }
+  }
+}
+
+.nav-title {
+  display: none;
+  padding: 0 var(--qf-space-3) var(--qf-space-3);
+  font-size: var(--qf-text-xs);
+  font-weight: var(--qf-weight-semibold);
+  color: var(--qf-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+
+  @include qf.up(lg) {
+    display: block;
+  }
+}
+
+.label {
+  flex: 1;
+}
+
+.done {
+  color: var(--qf-color-success);
+}
+
+.content {
+  min-width: 0;
+
+  > qf-alert {
+    margin-bottom: var(--qf-space-5);
+  }
+}
+
+.retry {
+  padding: 0;
+  margin-left: var(--qf-space-2);
+  font: inherit;
+  font-weight: var(--qf-weight-semibold);
+  color: var(--qf-color-primary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}

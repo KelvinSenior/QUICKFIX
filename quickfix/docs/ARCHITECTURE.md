@@ -24,9 +24,10 @@ backend/
     core/            base models, AuditLog, permissions, error format, validators, health
     accounts/        User, auth API, password flows
     customers/       CustomerProfile (+ addresses, favourites*)
-    professionals/   ProfessionalProfile (+ verification, availability*)
-    services/* bookings/* payments/* notifications/* messaging/* reviews/*
-    locations/* disputes/* analytics/*
+    professionals/   ProfessionalProfile, ServiceArea, verification workflow (+ availability*)
+    services/        catalogue (ServiceCategory, Service) and professionals' offerings
+    locations/       Ghana regions, distance maths (+ Address*)
+    bookings/* payments/* notifications/* messaging/* reviews/* disputes/* analytics/*
 frontend/src/app/
   core/              api, auth (state, interceptor, guards), layouts, title strategy
   shared/            ui/ (components), forms/ (validators, error mapping)
@@ -83,9 +84,31 @@ See [decisions/0002-authentication-tokens.md](decisions/0002-authentication-toke
 | GET/PATCH | `/api/v1/me/` | Profile; email and role are read-only |
 | GET | `/api/v1/health/` | Database and cache check |
 
+### Catalogue, profiles and verification endpoints (implemented, Phase 2)
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/api/v1/categories/`, `/categories/{slug}/`, `/services/?category=` | Public |
+| GET | `/api/v1/offerings/{id}/` | Public; approved professionals only, otherwise 404 |
+| GET | `/api/v1/professionals/{slug}/` | Public; approved only, with no contact details or coordinates |
+| GET/PATCH | `/api/v1/pro/profile/` | Professional (own); includes the `completion` checklist |
+| PUT/DELETE | `/api/v1/pro/profile/photo/` | Professional; multipart; sanitised |
+| CRUD | `/api/v1/pro/offerings/`, `/pro/offerings/{id}/photos/` | Professional (own only; other people's listings are 404) |
+| CRUD | `/api/v1/pro/service-areas/` | Professional (own only); at most 10 |
+| GET/POST | `/api/v1/pro/verification/` | Professional; POST is multipart with the ID front and selfie required |
+| GET | `/api/v1/admin/verifications/?status=` | Admin; review queue, oldest pending first |
+| POST | `/api/v1/admin/verifications/{id}/approve/`, `/reject/` | Admin; audited; emails the professional |
+| GET | `/api/v1/admin/verifications/{id}/documents/{doc}/` | Admin; streams a private file with `no-store` |
+
+**When a professional is publicly listed:** their profile is `approved` and their account is active. An offering also needs to be active, with an active service in an active category. This single rule lives in `services.selectors.PUBLIC_OFFERING_FILTER` and `professionals.selectors.public_professionals`.
+
+**Uploads:** see [decisions/0006](decisions/0006-uploads-and-private-files.md). Images are re-encoded and their metadata is stripped. Identity documents go to private storage that has no public URL.
+
 ## 5. Data model
 
-Implemented in Phase 1: `User`, `CustomerProfile`, `ProfessionalProfile` (minimal), `AuditLog`, and SimpleJWT's outstanding and blacklisted token tables.
+Implemented so far:
+- Phase 1: `User`, `CustomerProfile`, `AuditLog`, and SimpleJWT's token tables.
+- Phase 2: `ProfessionalProfile` (full), `ServiceArea`, `ProfessionalVerification`, `VerificationDocument`, `ServiceCategory`, `Service`, `ProfessionalService` and `ProfessionalServicePhoto`.
 
 Target model *(planned, by phase)*:
 

@@ -43,7 +43,9 @@ class Service(BaseModel):
     class Meta:
         ordering = ["category__sort_order", "sort_order", "name"]
         constraints = [
-            models.UniqueConstraint(fields=["category", "name"], name="services_service_unique_name"),
+            models.UniqueConstraint(
+                fields=["category", "name"], name="services_service_unique_name"
+            ),
             models.CheckConstraint(
                 condition=Q(default_duration_minutes__gte=MIN_DURATION_MINUTES)
                 & Q(default_duration_minutes__lte=MAX_DURATION_MINUTES),

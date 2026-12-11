@@ -1,0 +1,112 @@
+@use 'mixins' as qf;
+
+:host {
+  display: block;
+  padding-top: var(--qf-space-10);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--qf-space-1);
+  margin-bottom: var(--qf-space-5);
+  border-bottom: 1px solid var(--qf-color-border);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--qf-space-2);
+    padding: var(--qf-space-3) var(--qf-space-4);
+    margin-bottom: -1px;
+    font-size: var(--qf-text-sm);
+    font-weight: var(--qf-weight-semibold);
+    color: var(--qf-color-text-secondary);
+    border-bottom: 2px solid transparent;
+
+    &:hover {
+      color: var(--qf-color-text);
+      text-decoration: none;
+    }
+
+    &.active {
+      color: var(--qf-color-primary);
+      border-bottom-color: var(--qf-color-primary);
+    }
+  }
+}
+
+.count {
+  padding: 0 8px;
+  font-size: var(--qf-text-xs);
+  line-height: 20px;
+  color: var(--qf-color-primary);
+  background: var(--qf-color-primary-soft);
+  border-radius: var(--qf-radius-full);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--qf-space-4);
+  padding: var(--qf-space-4) var(--qf-space-5);
+  color: inherit;
+  transition:
+    box-shadow var(--qf-duration-base) var(--qf-ease),
+    border-color var(--qf-duration-base) var(--qf-ease);
+
+  @include qf.up(md) {
+    grid-template-columns: auto 1fr auto auto auto;
+  }
+
+  &:hover {
+    color: inherit;
+    text-decoration: none;
+    border-color: var(--qf-blue-200);
+    box-shadow: var(--qf-shadow-md);
+  }
+}
+
+.who {
+  min-width: 0;
+}
+
+.name {
+  font-weight: var(--qf-weight-semibold);
+}
+
+.meta {
+  overflow: hidden;
+  font-size: var(--qf-text-sm);
+  color: var(--qf-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facts {
+  display: none;
+  gap: var(--qf-space-4);
+  font-size: var(--qf-text-sm);
+  color: var(--qf-color-text-secondary);
+
+  @include qf.up(md) {
+    display: flex;
+  }
+}
+
+.chevron {
+  display: none;
+  color: var(--qf-color-text-muted);
+
+  @include qf.up(md) {
+    display: inline-flex;
+  }
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--qf-space-4);
+  margin-top: var(--qf-space-5);
+  font-size: var(--qf-text-sm);
+}

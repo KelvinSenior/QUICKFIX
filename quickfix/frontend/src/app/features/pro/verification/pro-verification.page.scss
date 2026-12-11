@@ -1,0 +1,130 @@
+@use 'mixins' as qf;
+
+:host {
+  display: grid;
+  gap: var(--qf-space-5);
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--qf-space-3);
+  padding: var(--qf-space-10) var(--qf-space-6);
+  text-align: center;
+
+  h2 {
+    font-size: var(--qf-text-xl);
+  }
+
+  p {
+    max-width: 34rem;
+    color: var(--qf-color-text-secondary);
+  }
+}
+
+.state-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--qf-color-primary);
+  background: var(--qf-color-primary-soft);
+  border-radius: 50%;
+
+  &.success {
+    color: var(--qf-color-success);
+    background: var(--qf-color-success-soft);
+  }
+
+  &.warning {
+    color: var(--qf-color-warning);
+    background: var(--qf-color-warning-soft);
+  }
+}
+
+.summary {
+  display: grid;
+  gap: var(--qf-space-2);
+  width: min(100%, 420px);
+  margin: var(--qf-space-3) 0 0;
+  padding: var(--qf-space-4);
+  text-align: left;
+  background: var(--qf-color-surface-muted);
+  border-radius: var(--qf-radius-md);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--qf-space-4);
+    font-size: var(--qf-text-sm);
+  }
+
+  dt {
+    color: var(--qf-color-text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--qf-weight-semibold);
+  }
+}
+
+.todo {
+  display: grid;
+  gap: var(--qf-space-2);
+  padding-left: var(--qf-space-5);
+  text-align: left;
+}
+
+.form {
+  display: grid;
+  gap: var(--qf-space-8);
+  padding: var(--qf-space-6);
+
+  section {
+    display: grid;
+    gap: var(--qf-space-4);
+  }
+
+  h2 {
+    font-size: var(--qf-text-lg);
+  }
+}
+
+.optional {
+  margin-left: var(--qf-space-2);
+  font-size: var(--qf-text-sm);
+  font-weight: var(--qf-weight-regular);
+  color: var(--qf-color-text-muted);
+}
+
+.muted {
+  margin-top: calc(var(--qf-space-2) * -1);
+  font-size: var(--qf-text-sm);
+  color: var(--qf-color-text-secondary);
+}
+
+.files {
+  display: grid;
+  gap: var(--qf-space-4);
+
+  @include qf.up(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: var(--qf-space-2);
+  padding: var(--qf-space-3) var(--qf-space-4);
+  font-size: var(--qf-text-sm);
+  color: var(--qf-color-text-secondary);
+  background: var(--qf-color-surface-muted);
+  border-radius: var(--qf-radius-md);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

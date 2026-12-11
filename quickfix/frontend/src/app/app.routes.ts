@@ -27,10 +27,13 @@ export const routes: Routes = [
       },
       {
         path: 'pro',
-        title: 'Professional dashboard',
         canActivate: [roleGuard('professional')],
-        loadComponent: () =>
-          import('./features/pro/overview/pro-overview.page').then((m) => m.ProOverviewPage),
+        loadChildren: () => import('./features/pro/pro.routes').then((m) => m.PRO_ROUTES),
+      },
+      {
+        path: 'admin',
+        canActivate: [roleGuard('admin')],
+        loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
       },
       {
         path: '**',

@@ -1,0 +1,62 @@
+<qf-page-header
+  title="Services and prices"
+  description="List each service you offer and how you charge for it. Customers book these listings."
+>
+  @if (offerings()?.length) {
+    <a qfButton routerLink="/pro/services/new"><qf-icon name="wrench" [size]="16" /> Add a service</a>
+  }
+</qf-page-header>
+
+@if (error(); as message) {
+  <qf-alert tone="danger" title="We couldn't load your services">{{ message }}</qf-alert>
+} @else if (offerings(); as list) {
+  @if (list.length) {
+    <ul class="qf-list">
+      @for (offering of list; track offering.id) {
+        <li class="qf-card offering" [class.inactive]="!offering.is_active">
+          <span class="icon"><qf-icon [name]="icon(offering)" [size]="22" /></span>
+          <div class="body">
+            <div class="title-row">
+              <h2>{{ offering.display_title }}</h2>
+              @if (!offering.is_active) {
+                <qf-badge tone="neutral">Hidden</qf-badge>
+              }
+            </div>
+            <p class="meta">
+              {{ offering.service.category.name }}
+              @if (offering.title && offering.title !== offering.service.name) {
+                · {{ offering.service.name }}
+              }
+            </p>
+            <p class="facts">
+              <span class="price">{{ offering | price }}</span>
+              <span>~{{ offering.duration_minutes | duration }}</span>
+              <span>{{ offering.photos.length }} {{ offering.photos.length === 1 ? 'photo' : 'photos' }}</span>
+            </p>
+          </div>
+          <div class="actions">
+            <a qfButton variant="secondary" size="sm" [routerLink]="['/pro/services', offering.id]">Edit</a>
+            <button qfButton variant="ghost" size="sm" type="button" (click)="remove(offering)"
+                    [attr.aria-label]="'Delete ' + offering.display_title">
+              Delete
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <qf-empty-state
+      icon="wrench"
+      title="Add your first service"
+      description="Choose a service from the Quickfix catalogue, set your price and show photos of your work."
+    >
+      <a qfButton variant="primary" routerLink="/pro/services/new">Add a service</a>
+    </qf-empty-state>
+  }
+} @else {
+  <div class="qf-list" aria-busy="true" aria-label="Loading your services">
+    @for (i of [1, 2, 3]; track i) {
+      <qf-skeleton height="104px" radius="var(--qf-radius-lg)" />
+    }
+  </div>
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <body style="margin:0;padding:24px;background:#f6f8fb;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;">
+      <tr>
+        <td style="padding:32px;">
+          <p style="margin:0 0 24px;font-family:Georgia,serif;font-size:22px;color:#1f57d6;">QuickFix</p>
+          <p style="margin:0 0 16px;font-size:16px;">Hello {{ first_name }},</p>
+          {% if approved %}
+            <p style="margin:0 0 24px;font-size:16px;line-height:1.5;">
+              Good news: our team has verified your Quickfix profile. Customers can now find and book you.
+            </p>
+          {% else %}
+            <p style="margin:0 0 12px;font-size:16px;line-height:1.5;">
+              Our team reviewed your Quickfix profile and couldn't approve it yet. Here's what needs attention:
+            </p>
+            <p style="margin:0 0 24px;padding:12px 16px;background:#fff7ed;border-radius:8px;font-size:15px;line-height:1.5;">{{ reason|linebreaksbr }}</p>
+          {% endif %}
+          <p style="margin:0;">
+            <a href="{{ dashboard_url }}" style="display:inline-block;padding:12px 20px;background:#1f57d6;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">Open your dashboard</a>
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

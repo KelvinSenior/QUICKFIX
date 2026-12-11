@@ -26,6 +26,13 @@ export function errorMessage(errors: ValidationErrors | null, label = 'This fiel
   if (errors['allNumeric']) {
     return "Your password can't be only numbers.";
   }
+  if (errors['idNumber']) {
+    return 'Enter the number exactly as it appears on the document.';
+  }
+  if (errors['min'] || errors['max']) {
+    const { min, max } = errors['min'] ?? errors['max'];
+    return min !== undefined ? `Enter ${min} or more.` : `Enter ${max} or less.`;
+  }
   if (errors['mismatch']) {
     return "Passwords don't match.";
   }

@@ -1,0 +1,68 @@
+<qf-page-header
+  title="Service areas"
+  description="The towns and neighbourhoods you travel to. Customers in these areas will find you when they search."
+/>
+
+@if (loadError(); as message) {
+  <qf-alert tone="danger" title="We couldn't load your service areas">{{ message }}</qf-alert>
+} @else if (areas(); as list) {
+  @if (list.length < maxAreas) {
+    <form class="qf-card add" [formGroup]="form" (ngSubmit)="add()" novalidate>
+      <h2>Add an area</h2>
+      @if (formError(); as message) {
+        <qf-alert tone="danger">{{ message }}</qf-alert>
+      }
+      <div class="fields">
+        <qf-form-field label="Town or neighbourhood">
+          <input qfInput formControlName="locality" placeholder="e.g. Madina" autocomplete="address-level2" />
+        </qf-form-field>
+        <qf-form-field label="Region">
+          <select qfInput formControlName="region">
+            <option value="" disabled>Choose a region</option>
+            @for (region of regions; track region.value) {
+              <option [value]="region.value">{{ region.label }}</option>
+            }
+          </select>
+        </qf-form-field>
+        <qf-form-field label="Travel up to">
+          <select qfInput formControlName="radius_km">
+            @for (r of radii; track r) {
+              <option [ngValue]="r">{{ r }} km</option>
+            }
+          </select>
+        </qf-form-field>
+      </div>
+      <div class="actions">
+        <button qfButton type="submit" [loading]="adding()">Add area</button>
+      </div>
+    </form>
+  } @else {
+    <qf-alert tone="info">You've listed the maximum of {{ maxAreas }} areas. Remove one to add another.</qf-alert>
+  }
+
+  @if (list.length) {
+    <ul class="qf-list areas" aria-label="Your service areas">
+      @for (area of list; track area.id) {
+        <li class="qf-card area">
+          <qf-icon name="map-pin" [size]="20" />
+          <div class="area-text">
+            <p class="area-name">{{ area.locality }}</p>
+            <p class="area-meta">{{ area.region_label }} · within {{ area.radius_km }} km</p>
+          </div>
+          <button qfButton variant="ghost" size="sm" type="button" (click)="remove(area)"
+                  [attr.aria-label]="'Remove ' + area.locality">
+            Remove
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <qf-empty-state
+      icon="map-pin"
+      title="No service areas yet"
+      description="Add at least one area so customers nearby can find you."
+    />
+  }
+} @else {
+  <qf-skeleton height="14rem" radius="var(--qf-radius-lg)" />
+}

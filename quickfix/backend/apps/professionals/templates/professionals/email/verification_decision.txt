@@ -1,0 +1,14 @@
+{% autoescape off %}Hello {{ first_name }},
+{% if approved %}
+Good news: our team has verified your Quickfix profile. Customers can now find and book you.
+{% else %}
+Our team reviewed your Quickfix profile and couldn't approve it yet. Here's what needs attention:
+
+{{ reason }}
+
+Update your details and submit again from your dashboard.
+{% endif %}
+Open your dashboard: {{ dashboard_url }}
+
+The Quickfix team
+{% endautoescape %}

@@ -34,11 +34,15 @@ The Angular dev server proxies `/api`, `/media` and `/django-admin` to the backe
 
 `seed_dev` creates these accounts (password `Quickfix!2026`, or `$SEED_PASSWORD`). It only runs when `DJANGO_DEBUG=true`.
 
-| Role | Email |
-|---|---|
-| Administrator | admin@quickfix.dev |
-| Customer | ama.owusu@example.com, kwame.mensah@example.com, efua.asante@example.com |
-| Professional | kofi.djan@example.com, yaw.boateng@example.com, akosua.adjei@example.com |
+| Role | Email | State |
+|---|---|---|
+| Administrator | admin@quickfix.dev | Reviews professionals at `/admin` |
+| Customer | ama.owusu@example.com, kwame.mensah@example.com, efua.asante@example.com | |
+| Professional | kofi.djan@example.com (Accra electrician), yaw.boateng@example.com (Kumasi plumber), kwabena.asare@example.com (AC technician) | Verified, with full profiles |
+| Professional | esi.tetteh@example.com (cleaning) | Submitted, waiting in the admin review queue |
+| Professional | akosua.adjei@example.com | New account, for trying onboarding |
+
+The seed also loads the service catalogue (9 trades, 36 services). Seeded ID documents are generated placeholder images marked "SAMPLE".
 
 ## Running tests
 
@@ -77,7 +81,7 @@ On Windows, Celery's default worker pool doesn't work natively. Run the worker i
 | Django shell | `docker compose exec backend python manage.py shell` |
 | Restart the Celery worker after code changes | `docker compose restart worker` |
 | After changing `frontend/package.json` | `docker compose build frontend && docker compose up -d -V frontend` |
-| Reset the database | `docker compose down -v` (deletes all local data) |
+| Reset the database | `docker compose down -v` (deletes all local data, including uploads) |
 
 Emails print to the backend and worker logs in development (`EMAIL_URL=consolemail://`).
 
