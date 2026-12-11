@@ -1,0 +1,135 @@
+// Quickfix design tokens. Components use the semantic tokens (--qf-color-*), never the
+// raw palette, so the theme can evolve in one place.
+//
+// Brand blues are sampled from the Quickfix logo. The booking orange is deepened from
+// the Figma reference (#FF5722, 3.2:1 on white) to #CF3F0A (4.8:1) to meet WCAG AA for
+// button text.
+
+:root {
+  // Palette — brand blue
+  --qf-blue-50: #eef4ff;
+  --qf-blue-100: #dce8ff;
+  --qf-blue-200: #bcd3fe;
+  --qf-blue-300: #8eb4fb;
+  --qf-blue-400: #5b8df4;
+  --qf-blue-500: #3470f0;
+  --qf-blue-600: #1f57d6;
+  --qf-blue-700: #1a4fc2;
+  --qf-blue-800: #0b3f9e;
+  --qf-blue-900: #0e2a66;
+  --qf-blue-950: #0a1b42;
+  --qf-sky-400: #2ea3f2;
+
+  // Palette — booking orange
+  --qf-orange-50: #fff3ec;
+  --qf-orange-100: #ffe3d3;
+  --qf-orange-500: #f05a1a;
+  --qf-orange-600: #cf3f0a;
+  --qf-orange-700: #b23608;
+
+  // Palette — neutrals
+  --qf-gray-0: #ffffff;
+  --qf-gray-25: #fbfcfe;
+  --qf-gray-50: #f6f8fb;
+  --qf-gray-100: #eef2f7;
+  --qf-gray-200: #e2e8f0;
+  --qf-gray-300: #cbd5e1;
+  --qf-gray-400: #94a3b8;
+  --qf-gray-500: #64748b;
+  --qf-gray-600: #475569;
+  --qf-gray-700: #334155;
+  --qf-gray-800: #1e293b;
+  --qf-gray-900: #0f172a;
+
+  // Semantic colours
+  --qf-color-bg: var(--qf-gray-50);
+  --qf-color-surface: var(--qf-gray-0);
+  --qf-color-surface-muted: var(--qf-gray-50);
+  --qf-color-surface-sunken: var(--qf-gray-100);
+  --qf-color-border: var(--qf-gray-200);
+  --qf-color-border-strong: var(--qf-gray-300);
+  --qf-color-text: var(--qf-gray-900);
+  --qf-color-text-secondary: var(--qf-gray-600);
+  --qf-color-text-muted: var(--qf-gray-500);
+  --qf-color-text-inverse: var(--qf-gray-0);
+
+  --qf-color-primary: var(--qf-blue-600);
+  --qf-color-primary-hover: var(--qf-blue-700);
+  --qf-color-primary-strong: var(--qf-blue-800);
+  --qf-color-primary-soft: var(--qf-blue-50);
+  --qf-color-primary-soft-border: var(--qf-blue-100);
+
+  --qf-color-accent: var(--qf-orange-600);
+  --qf-color-accent-hover: var(--qf-orange-700);
+  --qf-color-accent-soft: var(--qf-orange-50);
+
+  --qf-color-success: #15803d;
+  --qf-color-success-soft: #ecfdf3;
+  --qf-color-warning: #b45309;
+  --qf-color-warning-soft: #fffbeb;
+  --qf-color-danger: #dc2626;
+  --qf-color-danger-hover: #b91c1c;
+  --qf-color-danger-soft: #fef2f2;
+
+  --qf-focus-ring: 0 0 0 3px rgb(31 87 214 / 0.32);
+  --qf-focus-ring-danger: 0 0 0 3px rgb(220 38 38 / 0.25);
+
+  // Typography
+  --qf-font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --qf-font-brand: Georgia, 'Noto Serif', 'Times New Roman', serif;
+  --qf-text-xs: 0.75rem;
+  --qf-text-sm: 0.875rem;
+  --qf-text-base: 1rem;
+  --qf-text-lg: 1.125rem;
+  --qf-text-xl: 1.25rem;
+  --qf-text-2xl: 1.5rem;
+  --qf-text-3xl: 1.875rem;
+  --qf-text-4xl: 2.25rem;
+  --qf-text-5xl: 3rem;
+  --qf-weight-regular: 400;
+  --qf-weight-medium: 500;
+  --qf-weight-semibold: 600;
+  --qf-weight-bold: 700;
+  --qf-leading-tight: 1.2;
+  --qf-leading-snug: 1.35;
+  --qf-leading-normal: 1.55;
+
+  // Spacing (4px grid)
+  --qf-space-1: 0.25rem;
+  --qf-space-2: 0.5rem;
+  --qf-space-3: 0.75rem;
+  --qf-space-4: 1rem;
+  --qf-space-5: 1.25rem;
+  --qf-space-6: 1.5rem;
+  --qf-space-8: 2rem;
+  --qf-space-10: 2.5rem;
+  --qf-space-12: 3rem;
+  --qf-space-16: 4rem;
+  --qf-space-20: 5rem;
+
+  // Shape
+  --qf-radius-sm: 8px;
+  --qf-radius-md: 12px;
+  --qf-radius-lg: 16px;
+  --qf-radius-xl: 24px;
+  --qf-radius-full: 999px;
+
+  // Elevation
+  --qf-shadow-xs: 0 1px 2px rgb(15 23 42 / 0.06);
+  --qf-shadow-sm: 0 1px 3px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.04);
+  --qf-shadow-md: 0 6px 16px -4px rgb(15 23 42 / 0.1), 0 2px 4px -2px rgb(15 23 42 / 0.05);
+  --qf-shadow-lg: 0 18px 40px -12px rgb(15 23 42 / 0.18), 0 4px 10px -4px rgb(15 23 42 / 0.06);
+  --qf-shadow-accent: 0 8px 20px -8px rgb(207 63 10 / 0.55);
+  --qf-shadow-primary: 0 8px 20px -8px rgb(31 87 214 / 0.55);
+
+  // Motion
+  --qf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --qf-duration-fast: 120ms;
+  --qf-duration-base: 200ms;
+  --qf-duration-slow: 320ms;
+
+  // Layout
+  --qf-container: 1200px;
+  --qf-header-height: 68px;
+  --qf-bottom-nav-height: 68px;
+}

@@ -1,0 +1,69 @@
+@use 'mixins' as qf;
+
+.page {
+  max-width: 860px;
+  padding-top: var(--qf-space-10);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--qf-space-5);
+  margin-bottom: var(--qf-space-8);
+
+  h1 {
+    font-size: var(--qf-text-2xl);
+  }
+}
+
+.email {
+  margin-bottom: var(--qf-space-2);
+  color: var(--qf-color-text-secondary);
+}
+
+.cards {
+  display: grid;
+  gap: var(--qf-space-5);
+}
+
+.card {
+  display: grid;
+  gap: var(--qf-space-5);
+  padding: var(--qf-space-6);
+
+  form {
+    display: grid;
+    gap: var(--qf-space-5);
+  }
+}
+
+.card--row {
+  @include qf.up(sm) {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+.card-head {
+  display: flex;
+  gap: var(--qf-space-3);
+
+  > qf-icon {
+    margin-top: 2px;
+    color: var(--qf-color-primary);
+  }
+
+  h2 {
+    font-size: var(--qf-text-lg);
+  }
+
+  p {
+    font-size: var(--qf-text-sm);
+    color: var(--qf-color-text-secondary);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

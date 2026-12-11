@@ -1,0 +1,32 @@
+// Breakpoints (min-width, mobile first). Use from components with:
+//   @use 'mixins' as qf;   @include qf.up(md) { ... }
+$breakpoints: (
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+);
+
+@mixin up($name) {
+  @media (min-width: map-get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+@mixin down($name) {
+  @media (max-width: calc(map-get($breakpoints, $name) - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin focus-ring {
+  outline: none;
+  box-shadow: var(--qf-focus-ring);
+}
+
+@mixin card {
+  background: var(--qf-color-surface);
+  border: 1px solid var(--qf-color-border);
+  border-radius: var(--qf-radius-lg);
+  box-shadow: var(--qf-shadow-sm);
+}
