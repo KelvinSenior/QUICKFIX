@@ -1,0 +1,19 @@
+# Keep LF line endings in the repository and in working copies on every OS.
+# Shell commands, Dockerfiles and Python run inside Linux containers, where CRLF breaks them.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets: never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
