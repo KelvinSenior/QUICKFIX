@@ -9,6 +9,7 @@ __pycache__/
 .ruff_cache/
 .venv/
 backend/media/
+backend/private_media/
 backend/staticfiles/
 backend/.test-media/
 

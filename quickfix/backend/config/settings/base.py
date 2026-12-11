@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.customers",
     "apps.professionals",
+    "apps.locations",
+    "apps.services",
 ]
 
 MIDDLEWARE = [
@@ -203,6 +205,9 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Files that must never be publicly reachable (identity documents). Served only through
+# permission-checked API views, never by the web server. See apps/core/storage.py.
+PRIVATE_MEDIA_ROOT = env.path("PRIVATE_MEDIA_ROOT", default=BASE_DIR / "private_media")
 
 # ---------------------------------------------------------------------- email
 EMAIL_CONFIG = env.email("EMAIL_URL", default="consolemail://")

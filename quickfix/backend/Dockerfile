@@ -15,7 +15,8 @@ COPY requirements/ requirements/
 RUN pip install -r ${REQUIREMENTS}
 
 COPY --chown=app:app . .
-RUN mkdir -p /app/media /app/staticfiles && chown -R app:app /app/media /app/staticfiles
+RUN mkdir -p /app/media /app/private_media /app/staticfiles \
+    && chown -R app:app /app/media /app/private_media /app/staticfiles
 
 USER app
 EXPOSE 8000
