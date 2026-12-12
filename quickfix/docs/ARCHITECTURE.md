@@ -102,6 +102,26 @@ See [decisions/0002-authentication-tokens.md](decisions/0002-authentication-toke
 
 **When a professional is publicly listed:** their profile is `approved` and their account is active. An offering also needs to be active, with an active service in an active category. This single rule lives in `services.selectors.PUBLIC_OFFERING_FILTER` and `professionals.selectors.public_professionals`.
 
+### Discovery endpoints (implemented, Phase 3)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/v1/home/?region=` | Categories with listing counts, popular services (one per category), featured, top-rated and newest professionals |
+| GET | `/api/v1/search/` | `q`, `category`, `service`, `region`, `locality`, `min_price`, `max_price`, `pricing_model`, `min_rating`, `accepting`, `lat` + `lng`, `sort` (relevance, distance, rating, price_low, price_high, newest); 12 per page |
+| GET | `/api/v1/locations/regions/`, `/locations/nearest-region/?lat&lng` | Ghana's regions and their centres |
+| GET | `/api/v1/config/` | Public runtime settings (country, currency, Maps browser key) |
+
+**Search** (`apps/services/search.py`):
+- Full-text search uses PostgreSQL, weighted from strongest to weakest: service name and title; then category, professional name, headline, locality and skills; then descriptions. Every meaningful word must match ("fix my fridge" means fix AND fridge).
+- Single-word queries also get a trigram fallback (`pg_trgm`) for typos, so "plumbr" finds Plumbing.
+- Filters use `EXISTS` subqueries, so a professional never appears twice.
+- Location search keeps only professionals whose service area covers the customer's point, nearest first.
+- Search vectors are computed per query, which is fine at launch scale. Move to a stored, GIN-indexed `tsvector` once listings reach the thousands.
+
+**Featured listings:** `ProfessionalProfile.featured_until` is set by administrators in the Django admin. It's the hook for paid featured placement later.
+
+**Category photography:** `ServiceCategory.image` is uploaded by administrators and must be licensed. Without one, the UI shows a branded gradient with the trade's icon.
+
 **Uploads:** see [decisions/0006](decisions/0006-uploads-and-private-files.md). Images are re-encoded and their metadata is stripped. Identity documents go to private storage that has no public URL.
 
 ## 5. Data model
@@ -109,6 +129,7 @@ See [decisions/0002-authentication-tokens.md](decisions/0002-authentication-toke
 Implemented so far:
 - Phase 1: `User`, `CustomerProfile`, `AuditLog`, and SimpleJWT's token tables.
 - Phase 2: `ProfessionalProfile` (full), `ServiceArea`, `ProfessionalVerification`, `VerificationDocument`, `ServiceCategory`, `Service`, `ProfessionalService` and `ProfessionalServicePhoto`.
+- Phase 3: `ServiceCategory.image`, `ProfessionalProfile.featured_until` and the `pg_trgm` extension.
 
 Target model *(planned, by phase)*:
 
@@ -164,6 +185,7 @@ Allowed transitions live in one table that records which role may trigger each o
 | Integration | Phase | Without credentials |
 |---|---|---|
 | Paystack (MoMo, card) | 6 | Card and MoMo return "payments not configured"; cash still works. Nothing simulates a successful payment. |
-| Google Maps (maps, places, geocoding) | 3/5 | Manual address form; the map shows a "not configured" state |
+| Google Maps geocoding (server key) | 3 | Service areas stay without coordinates; discovery works by region and locality |
+| Google Maps JavaScript (browser key) | 5 | Manual address form; the map shows a "not configured" state |
 | SMTP email | 1 (password reset) | Console backend prints emails to the logs |
 | SMS (Ghanaian provider) | 7 | In-app and email notifications only |

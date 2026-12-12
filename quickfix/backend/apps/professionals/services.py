@@ -8,6 +8,7 @@ from apps.accounts.models import User
 from apps.core.exceptions import ServiceError
 
 from .models import ProfessionalProfile, ServiceArea
+from .tasks import geocode_service_area
 
 MAX_SERVICE_AREAS = 10
 
@@ -69,8 +70,37 @@ def add_service_area(*, profile: ProfessionalProfile, **fields) -> ServiceArea:
         )
     try:
         with transaction.atomic():
-            return ServiceArea.objects.create(professional=profile, **fields)
+            area = ServiceArea.objects.create(professional=profile, **fields)
     except IntegrityError as exc:
         raise ServiceError(
             "You already cover this area.", code="duplicate", field="locality"
         ) from exc
+    _geocode_later(area)
+    return area
+
+
+@transaction.atomic
+def update_service_area(*, area: ServiceArea, **fields) -> ServiceArea:
+    renamed = any(
+        key in fields and fields[key] != getattr(area, key) for key in ("locality", "region")
+    )
+    if renamed and "latitude" not in fields:
+        # Old coordinates belong to the old place; look the new one up.
+        fields.update(latitude=None, longitude=None)
+    for key, value in fields.items():
+        setattr(area, key, value)
+    try:
+        with transaction.atomic():
+            area.save()
+    except IntegrityError as exc:
+        raise ServiceError(
+            "You already cover this area.", code="duplicate", field="locality"
+        ) from exc
+    _geocode_later(area)
+    return area
+
+
+def _geocode_later(area: ServiceArea) -> None:
+    if area.latitude is None:
+        area_id = str(area.pk)
+        transaction.on_commit(lambda: geocode_service_area.delay(area_id))

@@ -1,0 +1,103 @@
+<div class="qf-container page">
+  @if (notFound()) {
+    <qf-empty-state icon="user" title="This profile isn't available"
+                    description="The professional may not be verified yet, or is no longer on Quickfix.">
+      <a qfButton variant="primary" routerLink="/search">Find a professional</a>
+    </qf-empty-state>
+  } @else if (error(); as message) {
+    <qf-alert tone="danger" title="We couldn't load this profile">{{ message }}</qf-alert>
+  } @else if (pro(); as p) {
+    <header class="profile-head">
+      <qf-avatar class="photo" [name]="p.display_name" [src]="p.photo" [size]="112" />
+      <div class="identity">
+        <div class="name-row">
+          <h1>{{ p.display_name }}</h1>
+          @if (p.is_verified) {
+            <qf-badge tone="info">
+              <qf-icon name="badge-check" [size]="14" /> Verified
+            </qf-badge>
+          }
+        </div>
+        <p class="headline">{{ p.headline }}</p>
+        <ul class="stats">
+          <li><qf-rating [value]="p.rating_average" [count]="p.rating_count" [size]="18" /></li>
+          <li><strong>{{ p.completed_jobs_count }}</strong> jobs done</li>
+          <li><strong>{{ p.years_experience }}</strong> years' experience</li>
+          <li><qf-icon name="map-pin" [size]="16" /> {{ p.base_locality }}, {{ p.base_region_label }}</li>
+        </ul>
+      </div>
+      <div class="availability">
+        @if (p.is_accepting_bookings) {
+          <qf-badge tone="success">Accepting new bookings</qf-badge>
+        } @else {
+          <qf-badge tone="neutral">Fully booked at the moment</qf-badge>
+        }
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+        <section class="block" aria-labelledby="services-heading">
+          <h2 id="services-heading">Services and prices</h2>
+          <ul class="services">
+            @for (o of p.offerings; track o.id) {
+              <li>
+                <a class="service" [routerLink]="['/services', o.id]">
+                  <qf-category-visual class="service-visual" [category]="o.category" [photo]="o.photos[0]?.url ?? o.category.image" [iconSize]="26" />
+                  <div class="service-text">
+                    <p class="service-name">{{ o.title }}</p>
+                    <p class="muted small">{{ o.category.name }} · ~{{ o.duration_minutes | duration }}</p>
+                  </div>
+                  <span class="service-price">{{ o | price }}</span>
+                  <qf-icon class="chevron" name="chevron-right" [size]="18" />
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="block" aria-labelledby="about-heading">
+          <h2 id="about-heading">About</h2>
+          <p class="bio">{{ p.bio }}</p>
+          @if (p.skills.length) {
+            <ul class="skills" aria-label="Skills">
+              @for (skill of p.skills; track skill) {
+                <li>{{ skill }}</li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+
+      <aside class="side">
+        <section class="qf-card card" aria-labelledby="areas-heading">
+          <h2 id="areas-heading">Service areas</h2>
+          <ul class="areas">
+            @for (area of p.service_areas; track area.locality + area.region) {
+              <li>
+                <qf-icon name="map-pin" [size]="16" />
+                <span>{{ area.locality }}, {{ area.region_label }}</span>
+                <span class="muted small">{{ area.radius_km }} km</span>
+              </li>
+            }
+          </ul>
+        </section>
+        <section class="qf-card card" aria-labelledby="trust-heading">
+          <h2 id="trust-heading">On Quickfix</h2>
+          <dl class="facts">
+            @if (p.verified_since) {
+              <div><dt>Verified since</dt><dd>{{ p.verified_since | date: 'MMMM y' }}</dd></div>
+            }
+            <div><dt>Member since</dt><dd>{{ p.member_since | date: 'MMMM y' }}</dd></div>
+          </dl>
+          <p class="muted small">Quickfix checks every professional's identity before they can take bookings.</p>
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <div aria-busy="true" aria-label="Loading profile" class="loading">
+      <qf-skeleton height="140px" radius="var(--qf-radius-xl)" />
+      <qf-skeleton height="320px" radius="var(--qf-radius-lg)" />
+    </div>
+  }
+</div>

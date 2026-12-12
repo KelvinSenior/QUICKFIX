@@ -4,6 +4,7 @@ from django.urls import reverse
 from rest_framework import serializers
 
 from apps.core.fields import DocumentUploadField, SanitisedImageField, media_url
+from apps.locations.geo import in_ghana
 from apps.locations.regions import Region
 
 from .models import (
@@ -24,17 +25,48 @@ GENERIC_ID = re.compile(r"^[A-Z0-9][A-Z0-9-]{4,24}$")
 
 # ------------------------------------------------------------------- service areas
 class ServiceAreaSerializer(serializers.ModelSerializer):
+    """A professional's own area. Coordinates are optional (filled by geocoding if not given)."""
+
     region_label = serializers.CharField(source="get_region_display", read_only=True)
     locality = serializers.CharField(min_length=2, max_length=120)
     radius_km = serializers.IntegerField(min_value=1, max_value=100, default=10)
+    latitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True
+    )
+    longitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True
+    )
+    has_coordinates = serializers.SerializerMethodField()
 
     class Meta:
         model = ServiceArea
-        fields = ["id", "locality", "region", "region_label", "radius_km"]
+        fields = [
+            "id",
+            "locality",
+            "region",
+            "region_label",
+            "radius_km",
+            "latitude",
+            "longitude",
+            "has_coordinates",
+        ]
         read_only_fields = ["id"]
+
+    def get_has_coordinates(self, obj: ServiceArea) -> bool:
+        return obj.latitude is not None and obj.longitude is not None
 
     def validate_locality(self, value: str) -> str:
         return " ".join(value.split())
+
+    def validate(self, attrs: dict) -> dict:
+        lat, lng = attrs.get("latitude"), attrs.get("longitude")
+        if (lat is None) != (lng is None):
+            raise serializers.ValidationError(
+                {"latitude": ["Send both latitude and longitude, or neither."]}
+            )
+        if lat is not None and not in_ghana(float(lat), float(lng)):
+            raise serializers.ValidationError({"latitude": ["This location is outside Ghana."]})
+        return attrs
 
 
 class PublicServiceAreaSerializer(serializers.ModelSerializer):
@@ -80,6 +112,30 @@ class ProfessionalCardSerializer(serializers.ModelSerializer):
 
     def get_is_verified(self, obj: ProfessionalProfile) -> bool:
         return obj.verification_status == VerificationStatus.APPROVED
+
+
+class ProfessionalListingSerializer(ProfessionalCardSerializer):
+    """A card on the homepage: adds the starting price and main category."""
+
+    from_price = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
+    offering_count = serializers.IntegerField()
+    primary_category = serializers.CharField(allow_null=True)
+    is_featured = serializers.SerializerMethodField()
+
+    class Meta(ProfessionalCardSerializer.Meta):
+        fields = [
+            *ProfessionalCardSerializer.Meta.fields,
+            "from_price",
+            "offering_count",
+            "primary_category",
+            "is_featured",
+        ]
+        read_only_fields = fields
+
+    def get_is_featured(self, obj: ProfessionalProfile) -> bool:
+        from django.utils import timezone
+
+        return bool(obj.featured_until and obj.featured_until > timezone.now())
 
 
 class PublicProfessionalSerializer(ProfessionalCardSerializer):
@@ -207,8 +263,11 @@ class VerificationSubmitSerializer(serializers.Serializer):
 
     @property
     def documents(self) -> dict:
-        return {kind: self.validated_data[kind] for kind in DocumentKind.values
-                if self.validated_data.get(kind)}
+        return {
+            kind: self.validated_data[kind]
+            for kind in DocumentKind.values
+            if self.validated_data.get(kind)
+        }
 
     @property
     def details(self) -> dict:
@@ -261,8 +320,16 @@ class AdminProfessionalSummarySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProfessionalProfile
-        fields = ["id", "slug", "display_name", "full_name", "email", "phone_number", "photo",
-                  "verification_status"]
+        fields = [
+            "id",
+            "slug",
+            "display_name",
+            "full_name",
+            "email",
+            "phone_number",
+            "photo",
+            "verification_status",
+        ]
         read_only_fields = fields
 
     def get_photo(self, obj: ProfessionalProfile) -> str | None:
@@ -277,8 +344,16 @@ class AdminVerificationListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProfessionalVerification
-        fields = ["id", "status", "status_label", "id_type", "id_type_label", "submitted_at",
-                  "reviewed_at", "professional"]
+        fields = [
+            "id",
+            "status",
+            "status_label",
+            "id_type",
+            "id_type_label",
+            "submitted_at",
+            "reviewed_at",
+            "professional",
+        ]
         read_only_fields = fields
 
 
@@ -306,8 +381,18 @@ class AdminProfileReviewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProfessionalProfile
-        fields = ["headline", "bio", "photo", "years_experience", "skills", "base_locality",
-                  "base_region_label", "business_name", "service_areas", "offerings"]
+        fields = [
+            "headline",
+            "bio",
+            "photo",
+            "years_experience",
+            "skills",
+            "base_locality",
+            "base_region_label",
+            "business_name",
+            "service_areas",
+            "offerings",
+        ]
         read_only_fields = fields
 
     def get_photo(self, obj: ProfessionalProfile) -> str | None:
@@ -326,9 +411,15 @@ class AdminVerificationDetailSerializer(AdminVerificationListSerializer):
     reviewed_by = serializers.CharField(source="reviewed_by.full_name", default=None)
 
     class Meta(AdminVerificationListSerializer.Meta):
-        fields = [*AdminVerificationListSerializer.Meta.fields, "id_number",
-                  "business_registration_number", "rejection_reason", "reviewed_by",
-                  "documents", "profile"]
+        fields = [
+            *AdminVerificationListSerializer.Meta.fields,
+            "id_number",
+            "business_registration_number",
+            "rejection_reason",
+            "reviewed_by",
+            "documents",
+            "profile",
+        ]
         read_only_fields = fields
 
 

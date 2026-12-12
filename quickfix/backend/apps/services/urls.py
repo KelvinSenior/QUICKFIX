@@ -11,6 +11,8 @@ urlpatterns = [
     path("categories/<slug:slug>/", views.CategoryDetailView.as_view(), name="category-detail"),
     path("services/", views.ServiceListView.as_view(), name="service-list"),
     path("offerings/<uuid:pk>/", views.OfferingDetailView.as_view(), name="offering-detail"),
+    path("search/", views.SearchView.as_view(), name="search"),
+    path("home/", views.HomeView.as_view(), name="home"),
     path(
         "pro/offerings/<uuid:offering_id>/photos/",
         views.ProOfferingPhotoListView.as_view(),

@@ -88,6 +88,11 @@ class ProServiceAreaViewSet(
             profile=self.request.user.professional_profile, **serializer.validated_data
         )
 
+    def perform_update(self, serializer: ServiceAreaSerializer) -> None:
+        serializer.instance = services.update_service_area(
+            area=serializer.instance, **serializer.validated_data
+        )
+
 
 class ProVerificationView(APIView):
     """The professional's latest verification submission, and resubmission."""

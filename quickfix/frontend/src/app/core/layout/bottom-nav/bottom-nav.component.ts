@@ -53,6 +53,9 @@ export class BottomNavComponent {
     const account: NavItem = user
       ? { label: 'Account', icon: 'user', link: '/account', exact: false }
       : { label: 'Sign in', icon: 'user', link: '/auth/login', exact: false };
-    return [home, account];
+    const explore: NavItem = { label: 'Explore', icon: 'search', link: '/search', exact: false };
+    return user?.role === 'professional' || user?.role === 'admin'
+      ? [home, account]
+      : [home, explore, account];
   });
 }

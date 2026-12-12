@@ -1,24 +1,43 @@
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import generics, mixins, status, viewsets
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import generics, mixins, serializers, status, viewsets
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.pagination import StandardPagination
 from apps.core.permissions import IsProfessional
+from apps.locations.regions import Region
+from apps.professionals.selectors import (
+    featured_professionals,
+    newest_professionals,
+    top_rated_professionals,
+)
+from apps.professionals.serializers import ProfessionalListingSerializer
 
 from . import services
 from .models import ProfessionalService
-from .selectors import active_categories, active_services, public_offerings
+from .search import SearchParams, search_offerings
+from .selectors import (
+    active_categories,
+    active_services,
+    categories_with_listings,
+    popular_services,
+    public_offerings,
+)
 from .serializers import (
     CategoryDetailSerializer,
+    CategoryListingSerializer,
     CategorySerializer,
     OfferingPhotoSerializer,
     OfferingPhotoUploadSerializer,
+    PopularServiceSerializer,
     ProOfferingSerializer,
     PublicOfferingSerializer,
+    SearchQuerySerializer,
+    SearchResultSerializer,
     ServiceSerializer,
 )
 
@@ -62,9 +81,11 @@ class OfferingDetailView(generics.RetrieveAPIView):
 
 # ------------------------------------------------------------- professional (own)
 def _own_offerings(request: Request):
-    return ProfessionalService.objects.filter(
-        professional__user=request.user
-    ).select_related("service__category").prefetch_related("photos")
+    return (
+        ProfessionalService.objects.filter(professional__user=request.user)
+        .select_related("service__category")
+        .prefetch_related("photos")
+    )
 
 
 class ProOfferingViewSet(
@@ -124,3 +145,83 @@ class ProOfferingPhotoDetailView(APIView):
         photo = get_object_or_404(offering.photos.all(), pk=pk)
         services.delete_offering_photo(photo=photo)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ------------------------------------------------------------------------ discovery
+class SearchPagination(StandardPagination):
+    page_size = 12
+    max_page_size = 48
+
+
+@extend_schema(parameters=[SearchQuerySerializer])
+class SearchView(generics.ListAPIView):
+    """
+    Search bookable offerings by text, category, location, price, rating and
+    availability. With lat/lng, only professionals whose service areas cover the point
+    are returned, nearest first.
+    """
+
+    permission_classes = [AllowAny]
+    serializer_class = SearchResultSerializer
+    pagination_class = SearchPagination
+
+    def get_queryset(self):
+        params = SearchQuerySerializer(data=self.request.query_params)
+        params.is_valid(raise_exception=True)
+        data = params.validated_data
+        return search_offerings(
+            SearchParams(
+                q=data["q"],
+                category=data["category"],
+                service=data["service"],
+                region=data["region"],
+                locality=data["locality"],
+                min_price=data["min_price"],
+                max_price=data["max_price"],
+                pricing_model=data["pricing_model"],
+                min_rating=data["min_rating"],
+                accepting_only=data["accepting"],
+                lat=data["lat"],
+                lng=data["lng"],
+                sort=data["sort"],
+            )
+        )
+
+
+class HomeView(APIView):
+    """Everything the homepage shows, in one request. `region` narrows the professionals."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("region", str)],
+        responses=inline_serializer(
+            "Home",
+            {
+                "region": serializers.CharField(allow_null=True),
+                "categories": CategoryListingSerializer(many=True),
+                "popular_services": PopularServiceSerializer(many=True),
+                "featured": ProfessionalListingSerializer(many=True),
+                "top_rated": ProfessionalListingSerializer(many=True),
+                "newest": ProfessionalListingSerializer(many=True),
+            },
+        ),
+    )
+    def get(self, request: Request) -> Response:
+        region = request.query_params.get("region", "")
+        if region not in Region.values:
+            region = ""
+
+        def cards(queryset):
+            return ProfessionalListingSerializer(queryset, many=True).data
+
+        return Response(
+            {
+                "region": region or None,
+                "categories": CategoryListingSerializer(categories_with_listings(), many=True).data,
+                "popular_services": PopularServiceSerializer(popular_services(), many=True).data,
+                "featured": cards(featured_professionals(region)),
+                "top_rated": cards(top_rated_professionals(region)),
+                "newest": cards(newest_professionals(region)),
+            }
+        )

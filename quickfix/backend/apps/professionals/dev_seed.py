@@ -6,6 +6,7 @@ Only used by the seed_dev command (DEBUG only).
 
 import io
 import zlib
+from datetime import timedelta
 from decimal import Decimal
 
 from django.core.files.base import ContentFile
@@ -130,7 +131,161 @@ PROFESSIONALS = {
         reviews=0,
         jobs=0,
     ),
+    "nana.agyeman@example.com": dict(
+        first="Nana",
+        last="Agyeman",
+        phone="+233244000106",
+        business="Agyeman Woodworks",
+        headline="Furniture maker and carpenter, 12 years",
+        bio=(
+            "Doors, windows, wardrobes and made-to-measure furniture in hardwood. I visit, "
+            "measure and quote, then build in my Achimota workshop."
+        ),
+        years=12,
+        skills=["Hardwood furniture", "Door fitting", "Wardrobes", "Repairs"],
+        locality="Achimota",
+        region="greater_accra",
+        colour="#b45309",
+        areas=[("Achimota", "greater_accra", 15), ("Dansoman", "greater_accra", 10)],
+        offerings=[
+            ("furniture-repair", "fixed", "250.00", 90),
+            ("door-and-window-fitting", "fixed", "350.00", 120),
+            ("custom-furniture", "quote", None, 240),
+        ],
+        state="approved",
+        rating="4.85",
+        reviews=63,
+        jobs=118,
+    ),
+    "abena.ofori@example.com": dict(
+        first="Abena",
+        last="Ofori",
+        phone="+233244000107",
+        business="Fresh & Clean Ghana",
+        headline="Reliable home and office cleaning teams",
+        bio=(
+            "Vetted, uniformed cleaners for homes and small offices. Weekly, monthly or "
+            "one-off deep cleans, with our own equipment."
+        ),
+        years=8,
+        skills=["Deep cleaning", "Office cleaning", "Upholstery"],
+        locality="Dansoman",
+        region="greater_accra",
+        colour="#0f766e",
+        areas=[("Dansoman", "greater_accra", 12), ("Kasoa", "central", 10)],
+        offerings=[
+            ("home-deep-cleaning", "fixed", "300.00", 240),
+            ("office-cleaning", "hourly", "80.00", 180),
+            ("sofa-and-carpet-cleaning", "fixed", "220.00", 120),
+        ],
+        state="approved",
+        rating="4.60",
+        reviews=41,
+        jobs=77,
+    ),
+    "kojo.bonsu@example.com": dict(
+        first="Kojo",
+        last="Bonsu",
+        phone="+233244000108",
+        business="Bonsu Auto Care",
+        headline="Mobile mechanic in Takoradi",
+        bio=(
+            "I come to you for diagnostics, servicing and brake work on most makes. "
+            "Genuine parts and a clear quote before any repair."
+        ),
+        years=10,
+        skills=["Diagnostics", "Servicing", "Brakes", "Toyota", "Hyundai"],
+        locality="Takoradi",
+        region="western",
+        colour="#334155",
+        areas=[("Takoradi", "western", 15)],
+        offerings=[
+            ("car-diagnostics", "fixed", "150.00", 60),
+            ("oil-change-and-servicing", "fixed", "280.00", 90),
+            ("brake-repair", "quote", None, 120),
+        ],
+        state="approved",
+        rating="4.75",
+        reviews=38,
+        jobs=65,
+    ),
+    "selorm.kpodo@example.com": dict(
+        first="Selorm",
+        last="Kpodo",
+        phone="+233244000109",
+        business="Kpodo Appliance Repairs",
+        headline="Fridges, washing machines and TVs repaired in Ho",
+        bio=(
+            "Repairs for all major brands. Most fridge and washing machine faults fixed on "
+            "the first visit; I carry common spare parts."
+        ),
+        years=6,
+        skills=["Refrigeration", "Washing machines", "TV repair"],
+        locality="Ho",
+        region="volta",
+        colour="#7c3aed",
+        areas=[("Ho", "volta", 20)],
+        offerings=[
+            ("fridge-and-freezer-repair", "hourly", "90.00", 90),
+            ("washing-machine-repair", "hourly", "90.00", 90),
+            ("television-repair", "fixed", "120.00", 60),
+        ],
+        state="approved",
+        rating="4.50",
+        reviews=22,
+        jobs=40,
+    ),
+    "fiifi.quansah@example.com": dict(
+        first="Fiifi",
+        last="Quansah",
+        phone="+233244000110",
+        business="HandyFix by Fiifi",
+        headline="Handyman for the small jobs that pile up",
+        bio=(
+            "TV mounting, curtain rails, flat-pack assembly and general repairs around "
+            "the home. Tidy, punctual and fully equipped."
+        ),
+        years=4,
+        skills=["TV mounting", "Assembly", "Drilling", "Small repairs"],
+        locality="Labone",
+        region="greater_accra",
+        colour="#be185d",
+        areas=[("Labone", "greater_accra", 8), ("Cantonments", "greater_accra", 8)],
+        offerings=[
+            ("tv-wall-mounting", "fixed", "180.00", 60),
+            ("curtain-rod-installation", "fixed", "120.00", 60),
+            ("furniture-assembly", "hourly", "70.00", 90),
+            ("general-home-repairs", "hourly", "75.00", 120),
+        ],
+        state="approved",
+        rating="0",
+        reviews=0,
+        jobs=0,
+    ),
     # akosua.adjei@example.com stays a fresh "draft" account to exercise onboarding.
+}
+
+FEATURED = {"kofi.djan@example.com", "kwabena.asare@example.com", "nana.agyeman@example.com"}
+
+# Approximate coordinates for seeded localities, so distance search works in development
+# without a Maps key. Real areas are geocoded by the geocode_service_area task.
+LOCALITY_COORDS = {
+    "East Legon": (5.6352, -0.1612),
+    "Madina": (5.6833, -0.1667),
+    "Osu": (5.5560, -0.1820),
+    "Bantama": (6.7020, -1.6330),
+    "Adum": (6.6930, -1.6240),
+    "Asokwa": (6.6600, -1.6100),
+    "Spintex": (5.6430, -0.1080),
+    "Tema": (5.6698, -0.0166),
+    "Tema Community 11": (5.6640, -0.0190),
+    "Achimota": (5.6110, -0.2290),
+    "Dansoman": (5.5500, -0.2650),
+    "Kasoa": (5.5340, -0.4170),
+    "Takoradi": (4.8980, -1.7600),
+    "Ho": (6.6008, 0.4713),
+    "Labone": (5.5650, -0.1700),
+    "Cantonments": (5.5800, -0.1700),
 }
 
 
@@ -241,4 +396,15 @@ def seed_professionals(password: str) -> int:
             profile.verified_at = timezone.now()
             profile.save(update_fields=["verification_status", "verified_at"])
         seeded += 1
+    _apply_locations_and_features()
     return seeded
+
+
+def _apply_locations_and_features() -> None:
+    """Idempotent touch-ups that also apply to profiles seeded by earlier versions."""
+    for area in ServiceArea.objects.filter(latitude__isnull=True, locality__in=LOCALITY_COORDS):
+        area.latitude, area.longitude = LOCALITY_COORDS[area.locality]
+        area.save(update_fields=["latitude", "longitude"])
+    ProfessionalProfile.objects.filter(
+        user__email__in=FEATURED, featured_until__isnull=True
+    ).update(featured_until=timezone.now() + timedelta(days=90))

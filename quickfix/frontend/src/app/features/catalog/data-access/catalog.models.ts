@@ -5,6 +5,8 @@ export interface CategoryRef {
   name: string;
   slug: string;
   icon: string;
+  /** Licensed category photo, when an administrator has uploaded one. */
+  image: string | null;
 }
 
 export interface Category extends CategoryRef {

@@ -46,6 +46,11 @@ class ProfessionalProfile(BaseModel):
     base_locality = models.CharField(max_length=120, blank=True)
     base_region = models.CharField(max_length=24, choices=Region.choices, blank=True)
     is_accepting_bookings = models.BooleanField(default=True)
+    featured_until = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Shown in 'Featured professionals' until this time (set by administrators).",
+    )
 
     verification_status = models.CharField(
         max_length=16, choices=VerificationStatus.choices, default=VerificationStatus.DRAFT

@@ -1,112 +1,179 @@
 <section class="hero">
-  <div class="qf-container hero-grid">
-    <div class="hero-copy">
-      <p class="qf-eyebrow">Home services across Ghana</p>
-      <h1>Reliable professionals for <span class="highlight">every fix.</span></h1>
-      <p class="lead">
-        Book verified electricians, plumbers, carpenters, cleaners and more, with clear prices in
-        GH₵ and real availability.
-      </p>
+  <div class="qf-container hero-inner">
+    <p class="qf-eyebrow">Home services across Ghana</p>
+    <h1>Reliable professionals for <span class="highlight">every fix.</span></h1>
+    <p class="lead">Verified electricians, plumbers, carpenters, cleaners and more, with clear prices in GH₵.</p>
 
-      <div class="hero-actions">
-        @switch (auth.user()?.role) {
-          @case ('professional') {
-            <a qfButton variant="primary" size="lg" routerLink="/pro">
-              Open your dashboard <qf-icon name="arrow-right" [size]="18" />
-            </a>
+    <form class="search" role="search" (ngSubmit)="search()">
+      <label class="field query">
+        <qf-icon name="search" [size]="20" />
+        <span class="qf-visually-hidden">What do you need done?</span>
+        <input [(ngModel)]="query" name="q" type="search" placeholder="What do you need done? e.g. fix a leaking tap"
+               autocomplete="off" enterkeyhint="search" />
+      </label>
+      <label class="field place">
+        <qf-icon name="map-pin" [size]="20" />
+        <span class="qf-visually-hidden">Region</span>
+        <select [ngModel]="location.region() ?? ''" (ngModelChange)="chooseRegion($event)" name="region">
+          <option value="">All of Ghana</option>
+          @for (region of regions; track region.value) {
+            <option [value]="region.value">{{ region.label }}</option>
           }
-          @case ('customer') {
-            <a qfButton variant="secondary" size="lg" routerLink="/account">Your account</a>
+        </select>
+      </label>
+      <button qfButton variant="accent" size="lg" type="submit">Search</button>
+    </form>
+
+    <div class="locate">
+      @if (location.location()?.source === 'device') {
+        <span><qf-icon name="map-pin" [size]="16" /> Using your location in {{ location.regionLabel() }}</span>
+      } @else {
+        <button type="button" class="link-button" (click)="useMyLocation()" [disabled]="location.locating()">
+          <qf-icon name="map-pin" [size]="16" />
+          {{ location.locating() ? 'Finding you…' : 'Use my location' }}
+        </button>
+      }
+      @if (data(); as d) {
+        <span class="quick" aria-label="Popular categories">
+          @for (category of d.categories.slice(0, 4); track category.id) {
+            <a [routerLink]="['/search']" [queryParams]="{ category: category.slug }">{{ category.name }}</a>
           }
-          @case ('admin') {
-            <a qfButton variant="secondary" size="lg" routerLink="/account">Your account</a>
-          }
-          @default {
-            <a qfButton variant="accent" size="lg" routerLink="/auth/register">
-              Create a free account
-            </a>
-            <a
-              qfButton
-              variant="secondary"
-              size="lg"
-              routerLink="/auth/register"
-              [queryParams]="{ as: 'professional' }"
-            >
-              Join as a professional
-            </a>
-          }
-        }
+        </span>
+      }
+    </div>
+  </div>
+</section>
+
+@if (error(); as message) {
+  <div class="qf-container section">
+    <qf-alert tone="danger" title="We couldn't load services">
+      {{ message }} <button type="button" class="link-button" (click)="load()">Try again</button>
+    </qf-alert>
+  </div>
+} @else if (data(); as d) {
+  @if (d.popular_services.length) {
+    <section class="section" aria-labelledby="popular-heading">
+      <div class="qf-container">
+        <div class="section-head">
+          <h2 id="popular-heading">Popular services</h2>
+          <a routerLink="/search">See all services <qf-icon name="arrow-right" [size]="16" /></a>
+        </div>
       </div>
+      <ul class="rail qf-container">
+        @for (service of d.popular_services; track service.id) {
+          <li>
+            <a class="service-card" [routerLink]="['/search']" [queryParams]="{ service: service.slug }">
+              <qf-category-visual class="service-visual" [category]="service.category" [photo]="service.category.image" [iconSize]="48" />
+              <span class="service-body">
+                <span class="service-name">{{ service.name }}</span>
+                <span class="service-meta">
+                  @if (service.from_price) {
+                    From <strong>{{ service.from_price | money }}</strong>
+                  } @else {
+                    Priced by quote
+                  }
+                  · {{ service.offering_count }} {{ service.offering_count === 1 ? 'pro' : 'pros' }}
+                </span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
 
-      <ul class="assurances">
-        <li><qf-icon name="badge-check" [size]="18" /> Admin-verified pros</li>
-        <li><qf-icon name="wallet" [size]="18" /> Mobile Money, card or cash</li>
-        <li><qf-icon name="star" [size]="18" /> Reviews from real bookings</li>
+  <section class="section" aria-labelledby="categories-heading">
+    <div class="qf-container">
+      <div class="section-head">
+        <h2 id="categories-heading">Browse by category</h2>
+      </div>
+      <ul class="categories">
+        @for (category of d.categories; track category.id) {
+          <li>
+            <a class="category" [routerLink]="['/search']" [queryParams]="{ category: category.slug }">
+              <qf-category-visual class="category-icon" [category]="category" [iconSize]="24" />
+              <span class="category-name">{{ category.name }}</span>
+              <span class="category-count">
+                @switch (category.offering_count) {
+                  @case (0) { Coming soon }
+                  @case (1) { 1 listing }
+                  @default { {{ category.offering_count }} listings }
+                }
+              </span>
+            </a>
+          </li>
+        }
       </ul>
     </div>
+  </section>
 
-    <div class="hero-art" aria-hidden="true">
-      <img src="brand/quickfix-logo.webp" alt="" width="720" height="500" />
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="qf-container">
-    <div class="section-head">
-      <h2>Services on Quickfix</h2>
-      <p>Skilled trades for homes, offices and vehicles.</p>
-    </div>
-    <ul class="trades">
-      @for (trade of trades; track trade.name) {
-        <li class="trade">
-          <span class="trade-icon"><qf-icon [name]="trade.icon" [size]="26" /></span>
-          {{ trade.name }}
-        </li>
-      }
-    </ul>
-  </div>
-</section>
-
-<section class="section">
-  <div class="qf-container">
-    <div class="section-head">
-      <h2>How Quickfix works</h2>
-    </div>
-    <ol class="steps">
-      @for (step of steps; track step.title; let i = $index) {
-        <li class="step">
-          <span class="step-number">{{ i + 1 }}</span>
-          <qf-icon class="step-icon" [name]="step.icon" [size]="24" />
-          <h3>{{ step.title }}</h3>
-          <p>{{ step.text }}</p>
-        </li>
-      }
-    </ol>
-  </div>
-</section>
-
-@if (!auth.isAuthenticated()) {
-  <section class="section">
-    <div class="qf-container">
-      <div class="pro-band">
-        <div>
-          <h2>Are you a skilled professional?</h2>
-          <p>
-            Get bookings from customers near you, set your own prices and working hours, and
-            track your earnings in one place.
-          </p>
+  @if (hasProfessionals()) {
+    @if (d.featured.length) {
+      <section class="section" aria-labelledby="featured-heading">
+        <div class="qf-container">
+          <div class="section-head">
+            <h2 id="featured-heading">Featured professionals</h2>
+          </div>
+          <ul class="pros">
+            @for (pro of d.featured; track pro.slug) {
+              <li><qf-pro-card [pro]="pro" /></li>
+            }
+          </ul>
         </div>
-        <a
-          qfButton
-          variant="accent"
-          size="lg"
-          routerLink="/auth/register"
-          [queryParams]="{ as: 'professional' }"
-        >
-          Become a Quickfix pro
-        </a>
+      </section>
+    }
+    @if (d.top_rated.length) {
+      <section class="section" aria-labelledby="top-heading">
+        <div class="qf-container">
+          <div class="section-head">
+            <h2 id="top-heading">Top rated in {{ placeName() }}</h2>
+            <a routerLink="/search" [queryParams]="{ sort: 'rating', region: location.region() }">See more <qf-icon name="arrow-right" [size]="16" /></a>
+          </div>
+          <ul class="pros">
+            @for (pro of d.top_rated.slice(0, 4); track pro.slug) {
+              <li><qf-pro-card [pro]="pro" /></li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+    @if (d.newest.length) {
+      <section class="section" aria-labelledby="new-heading">
+        <div class="qf-container">
+          <div class="section-head">
+            <h2 id="new-heading">New on Quickfix</h2>
+            <a routerLink="/search" [queryParams]="{ sort: 'newest', region: location.region() }">See more <qf-icon name="arrow-right" [size]="16" /></a>
+          </div>
+          <ul class="pros">
+            @for (pro of d.newest.slice(0, 4); track pro.slug) {
+              <li><qf-pro-card [pro]="pro" /></li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="qf-container section">
+      <div class="qf-card empty">
+        <h2>No professionals in {{ placeName() }} yet</h2>
+        <p>We're onboarding professionals across Ghana. Try all of Ghana, or a nearby region.</p>
+        <button qfButton variant="secondary" type="button" (click)="chooseRegion('')">Show all of Ghana</button>
       </div>
     </div>
-  </section>
+  }
+} @else {
+  <div class="qf-container section" aria-busy="true" aria-label="Loading services">
+    <qf-skeleton height="1.75rem" width="14rem" />
+    <div class="skeleton-row">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <qf-skeleton height="220px" radius="var(--qf-radius-lg)" />
+      }
+    </div>
+  </div>
+}
+
+<qf-how-it-works class="section" />
+
+@if (!auth.isAuthenticated()) {
+  <qf-pro-cta class="section" />
 }

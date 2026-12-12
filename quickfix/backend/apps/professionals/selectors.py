@@ -1,10 +1,16 @@
 from dataclasses import asdict, dataclass
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import Count, Exists, Min, OuterRef, Prefetch, Q, QuerySet, Subquery
+from django.utils import timezone
 
-from apps.services.selectors import PUBLIC_OFFERING_FILTER
+from apps.services.selectors import PUBLIC_OFFERING_FILTER, public_offering_q
 
-from .models import ProfessionalProfile, ProfessionalVerification, VerificationStatus
+from .models import (
+    ProfessionalProfile,
+    ProfessionalVerification,
+    ServiceArea,
+    VerificationStatus,
+)
 
 MIN_BIO_LENGTH = 40
 
@@ -29,6 +35,56 @@ def public_professionals() -> QuerySet[ProfessionalProfile]:
             ),
         )
     )
+
+
+def listed_professionals(region: str = "") -> QuerySet[ProfessionalProfile]:
+    """
+    Approved professionals with at least one bookable listing, annotated for cards:
+    starting price, number of listings and their main category.
+    """
+    from apps.services.models import ProfessionalService
+
+    listed = public_offering_q("offerings__")
+    first_category = (
+        ProfessionalService.objects.filter(PUBLIC_OFFERING_FILTER, professional=OuterRef("pk"))
+        .order_by("created_at")
+        .values("service__category__name")[:1]
+    )
+    qs = (
+        ProfessionalProfile.objects.filter(
+            verification_status=VerificationStatus.APPROVED, user__is_active=True
+        )
+        .annotate(
+            offering_count=Count("offerings", filter=listed, distinct=True),
+            from_price=Min("offerings__price", filter=listed),
+            primary_category=Subquery(first_category),
+        )
+        .filter(offering_count__gt=0)
+    )
+    if region:
+        in_region = ServiceArea.objects.filter(professional=OuterRef("pk"), region=region)
+        qs = qs.filter(Exists(in_region) | Q(base_region=region))
+    return qs
+
+
+def featured_professionals(region: str = "", limit: int = 8) -> QuerySet[ProfessionalProfile]:
+    return (
+        listed_professionals(region)
+        .filter(featured_until__gt=timezone.now())
+        .order_by("-rating_average", "-rating_count", "pk")[:limit]
+    )
+
+
+def top_rated_professionals(region: str = "", limit: int = 8) -> QuerySet[ProfessionalProfile]:
+    return (
+        listed_professionals(region)
+        .filter(rating_count__gt=0)
+        .order_by("-rating_average", "-rating_count", "pk")[:limit]
+    )
+
+
+def newest_professionals(region: str = "", limit: int = 8) -> QuerySet[ProfessionalProfile]:
+    return listed_professionals(region).order_by("-verified_at", "pk")[:limit]
 
 
 @dataclass(frozen=True)

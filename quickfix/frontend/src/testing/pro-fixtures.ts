@@ -33,7 +33,7 @@ export function makeOffering(overrides: Partial<ProOffering> = {}): ProOffering 
       slug: 'socket-and-switch-installation',
       description: '',
       default_duration_minutes: 60,
-      category: { id: 'cat-1', name: 'Electrical', slug: 'electrical', icon: 'zap' },
+      category: { id: 'cat-1', name: 'Electrical', slug: 'electrical', icon: 'zap', image: null },
     },
     title: '',
     display_title: 'Socket and switch installation',

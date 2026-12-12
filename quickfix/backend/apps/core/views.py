@@ -22,8 +22,11 @@ class HealthView(APIView):
     @extend_schema(
         responses=inline_serializer(
             "Health",
-            {"status": serializers.CharField(), "database": serializers.CharField(),
-             "cache": serializers.CharField()},
+            {
+                "status": serializers.CharField(),
+                "database": serializers.CharField(),
+                "cache": serializers.CharField(),
+            },
         )
     )
     def get(self, request: Request) -> Response:
@@ -43,5 +46,50 @@ class HealthView(APIView):
             checks["cache"] = "unavailable"
 
         healthy = all(v == "ok" for v in checks.values())
-        return Response({"status": "ok" if healthy else "degraded", **checks},
-                        status=200 if healthy else 503)
+        return Response(
+            {"status": "ok" if healthy else "degraded", **checks}, status=200 if healthy else 503
+        )
+
+
+class PublicConfigView(APIView):
+    """
+    Runtime settings the web app needs, so keys can change without rebuilding it.
+    Only values that are safe to publish appear here.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        responses=inline_serializer(
+            "PublicConfig",
+            {
+                "country": serializers.CharField(),
+                "currency": serializers.CharField(),
+                "maps": inline_serializer(
+                    "MapsConfig",
+                    {
+                        "provider": serializers.CharField(),
+                        "browser_key": serializers.CharField(allow_null=True),
+                        "geocoding": serializers.BooleanField(),
+                    },
+                ),
+            },
+        )
+    )
+    def get(self, request: Request) -> Response:
+        from django.conf import settings
+
+        return Response(
+            {
+                "country": "GH",
+                "currency": "GHS",
+                "maps": {
+                    "provider": "google",
+                    # Referrer-restricted browser key: public by design. The server key never
+                    # leaves the backend.
+                    "browser_key": settings.GOOGLE_MAPS_BROWSER_KEY or None,
+                    "geocoding": bool(settings.GOOGLE_MAPS_SERVER_KEY),
+                },
+            }
+        )

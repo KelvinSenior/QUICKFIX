@@ -20,6 +20,22 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
       },
       {
+        path: 'search',
+        title: 'Find a professional',
+        loadComponent: () =>
+          import('./features/discovery/search/search.page').then((m) => m.SearchPage),
+      },
+      {
+        path: 'services/:id',
+        loadComponent: () =>
+          import('./features/discovery/offering/offering-detail.page').then((m) => m.OfferingDetailPage),
+      },
+      {
+        path: 'pros/:slug',
+        loadComponent: () =>
+          import('./features/discovery/professional/professional.page').then((m) => m.ProfessionalPage),
+      },
+      {
         path: 'account',
         title: 'Account',
         canActivate: [authGuard],

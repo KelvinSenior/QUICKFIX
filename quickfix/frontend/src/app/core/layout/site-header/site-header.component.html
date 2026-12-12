@@ -3,6 +3,12 @@
     <qf-logo [height]="38" />
 
     <nav class="nav" aria-label="Main">
+      @if (auth.user()?.role !== 'professional' && auth.user()?.role !== 'admin') {
+        <a qfButton variant="ghost" class="desktop-only" routerLink="/search" routerLinkActive="is-active">
+          <qf-icon name="search" [size]="18" />
+          Explore
+        </a>
+      }
       @if (auth.user(); as user) {
         @if (user.role === 'professional' || user.role === 'admin') {
           <a

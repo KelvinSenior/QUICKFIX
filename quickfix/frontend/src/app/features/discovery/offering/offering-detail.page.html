@@ -1,0 +1,121 @@
+<div class="qf-container page">
+  <a class="back" routerLink="/search"><qf-icon name="arrow-left" [size]="16" /> Back to search</a>
+
+  @if (notFound()) {
+    <qf-empty-state icon="search" title="This service isn't available"
+                    description="It may have been removed, or the professional isn't taking bookings on Quickfix right now.">
+      <a qfButton variant="primary" routerLink="/search">Find another professional</a>
+    </qf-empty-state>
+  } @else if (error(); as message) {
+    <qf-alert tone="danger" title="We couldn't load this service">{{ message }}</qf-alert>
+  } @else if (offering(); as o) {
+    <div class="layout">
+      <div class="main">
+        <div class="gallery">
+          <qf-category-visual
+            class="hero-visual"
+            [category]="o.category"
+            [photo]="o.photos[activePhoto()]?.url ?? o.category.image"
+            [alt]="o.photos[activePhoto()]?.caption || o.title"
+            [iconSize]="72"
+          />
+          @if (o.photos.length > 1) {
+            <ul class="thumbs" aria-label="Photos of past work">
+              @for (photo of o.photos; track photo.id; let i = $index) {
+                <li>
+                  <button type="button" [class.active]="i === activePhoto()" (click)="activePhoto.set(i)"
+                          [attr.aria-label]="'Show photo ' + (i + 1)" [attr.aria-pressed]="i === activePhoto()">
+                    <img [src]="photo.url" alt="" loading="lazy" />
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <header class="title">
+          <a class="category" [routerLink]="['/search']" [queryParams]="{ category: o.category.slug }">{{ o.category.name }}</a>
+          <h1>{{ o.title }}</h1>
+          <div class="title-meta">
+            <qf-rating [value]="o.professional.rating_average" [count]="o.professional.rating_count" />
+            @if (o.professional.completed_jobs_count) {
+              <span>{{ o.professional.completed_jobs_count }} jobs done</span>
+            }
+          </div>
+        </header>
+
+        <section class="block" aria-labelledby="about-heading">
+          <h2 id="about-heading">About this service</h2>
+          @if (o.description) {
+            <p class="text">{{ o.description }}</p>
+          } @else {
+            <p class="text muted">{{ o.service.name }}, priced and carried out by {{ o.professional.display_name }}.</p>
+          }
+        </section>
+
+        <section class="block" aria-labelledby="pro-heading">
+          <h2 id="pro-heading">Your professional</h2>
+          <a class="pro" [routerLink]="['/pros', o.professional.slug]">
+            <qf-avatar [name]="o.professional.display_name" [src]="o.professional.photo" [size]="64" />
+            <div>
+              <p class="pro-name">
+                {{ o.professional.display_name }}
+                @if (o.professional.is_verified) {
+                  <qf-icon class="verified" name="badge-check" [size]="18" label="Verified by Quickfix" />
+                }
+              </p>
+              <p class="muted">{{ o.professional.headline }}</p>
+              <p class="pro-facts">
+                {{ o.professional.years_experience }} years' experience · Based in {{ o.professional.base_locality }}
+              </p>
+            </div>
+            <qf-icon class="chevron" name="chevron-right" [size]="20" />
+          </a>
+        </section>
+
+        <section class="block" aria-labelledby="areas-heading">
+          <h2 id="areas-heading">Where this service is available</h2>
+          <ul class="areas">
+            @for (area of o.service_areas; track area.locality + area.region) {
+              <li><qf-icon name="map-pin" [size]="16" /> {{ area.locality }}, {{ area.region_label }} <span class="muted">· up to {{ area.radius_km }} km</span></li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <aside class="side">
+        <div class="price-card">
+          <p class="price-label">{{ o.pricing_model_label }}</p>
+          <p class="price">{{ o | price }}</p>
+          <p class="muted small">{{ pricingExplained() }}</p>
+          <dl class="facts">
+            <div><dt><qf-icon name="clock" [size]="16" /> Typical duration</dt><dd>{{ o.duration_minutes | duration }}</dd></div>
+            <div>
+              <dt><qf-icon name="calendar" [size]="16" /> New bookings</dt>
+              <dd>
+                @if (o.professional.is_accepting_bookings) {
+                  <qf-badge tone="success">Accepting</qf-badge>
+                } @else {
+                  <qf-badge tone="neutral">Fully booked</qf-badge>
+                }
+              </dd>
+            </div>
+          </dl>
+          <a qfButton variant="secondary" block [routerLink]="['/pros', o.professional.slug]">
+            View {{ o.professional.display_name }}'s profile
+          </a>
+        </div>
+        <p class="assurance"><qf-icon name="shield-check" [size]="18" /> Every professional is verified by the Quickfix team before they can take bookings.</p>
+      </aside>
+    </div>
+  } @else {
+    <div class="layout" aria-busy="true" aria-label="Loading service">
+      <div class="main">
+        <qf-skeleton height="360px" radius="var(--qf-radius-xl)" />
+        <qf-skeleton height="2.5rem" width="60%" />
+        <qf-skeleton height="6rem" />
+      </div>
+      <qf-skeleton height="280px" radius="var(--qf-radius-lg)" />
+    </div>
+  }
+</div>

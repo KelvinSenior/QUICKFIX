@@ -9,6 +9,7 @@ api_v1 = [
     path("", include("apps.accounts.urls")),
     path("", include("apps.services.urls")),
     path("", include("apps.professionals.urls")),
+    path("", include("apps.locations.urls")),
 ]
 
 urlpatterns = [

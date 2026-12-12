@@ -6,8 +6,8 @@ Status of each phase. A phase is "done" only when its features run end to end an
 |---|---|---|
 | 1 | Project setup, database, authentication, user roles | **Done** |
 | 2 | Service categories, services, professional profiles, verification approval | **Done** |
-| 3 | Homepage, search and discovery | Next |
-| 4 | Professional dashboard, availability management | Planned |
+| 3 | Homepage, search and discovery | **Done** |
+| 4 | Professional dashboard, availability management | Next |
 | 5 | Booking engine and appointments | Planned |
 | 6 | Payments (Paystack) and financial records | Planned |
 | 7 | Order tracking, notifications, messaging | Planned |
@@ -97,6 +97,45 @@ Status of each phase. A phase is "done" only when its features run end to end an
 **Also fixed along the way:**
 - Backend auto-reload in Docker never worked. YAML line folding split the uvicorn command, so the `--reload` flag was dropped.
 - Category ordering is now explicit, because Django ignores `Meta.ordering` on aggregate queries.
+
+## Phase 3: what was delivered
+
+**Backend**
+- Search over public offerings:
+  - weighted PostgreSQL full-text search where all words must match, with a trigram fallback for single-word typos;
+  - filters for category, service, region, locality, price range, pricing model, minimum rating and "taking bookings";
+  - six sort orders and pagination.
+- Location:
+  - distance search in SQL: professionals whose service area covers the customer's point, nearest first;
+  - nearest-region lookup from a device location.
+- Google Geocoding integration through a Celery task. It runs only when `GOOGLE_MAPS_SERVER_KEY` is set, is tested with mocked responses, never overwrites coordinates a professional set, and only accepts locations in Ghana.
+- Homepage endpoint: categories with listing counts, popular services (one per category), and featured, top-rated and newest professionals, optionally for one region.
+- Public config endpoint (Maps browser key; the server key is never exposed). Category image field and admin-set `featured_until`.
+- Seed: 5 more professionals across Accra, Takoradi and Ho, real approximate coordinates for every seeded area, and 3 featured professionals.
+- 131 pytest tests, up from 109.
+
+**Frontend**
+- Homepage:
+  - search hero with region choice and "Use my location", remembered on the device;
+  - popular-services rail, category tiles, and featured, top-rated and new professionals;
+  - loading, empty and error states.
+- Search page:
+  - filters kept in the URL (shareable, back-button friendly), sidebar on desktop and slide-over panel on mobile;
+  - active-filter chips, sorting, "Show more" paging and empty states.
+- Service details page (adapted from the Figma reference): photos or a branded visual, pricing explained by model, duration, booking availability, the professional and service areas.
+- Professional profile page: verified badge, rating, jobs, experience, services with prices, about, skills, areas and membership dates.
+- Header "Explore" link and an Explore tab on mobile.
+- 76 Vitest tests, up from 65.
+
+**Verified manually** in Edge against the Docker stack, with a simulated device location in East Legon:
+- "plumbr" found 4 listings, electrical under GH₵150 found 2, and "Use my location" returned 12 nearest-first;
+- the service and professional pages and the mobile filter panel all worked;
+- unknown services show a friendly "not available" page.
+
+**Not in this phase, by design**
+- **No "Book now" button yet.** Booking arrives in Phase 5, after availability (Phase 4); no placeholder button was added.
+- **No public map**, because professionals' coordinates stay private (see decision 0004). Maps arrive in Phase 5 for choosing a service address.
+- **No category photos.** These need licensed images uploaded in the Django admin; until then cards use branded gradients.
 
 ### Phase 1 follow-ups carried forward
 - Email address verification (the `email_verified_at` field exists; the flow is planned with notifications in Phase 7).

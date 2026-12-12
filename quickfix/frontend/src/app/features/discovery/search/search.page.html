@@ -1,0 +1,173 @@
+<div class="qf-container page">
+  <form class="searchbar" role="search" (ngSubmit)="submitQuery()">
+    <qf-icon name="search" [size]="20" />
+    <label class="qf-visually-hidden" for="search-q">Search services</label>
+    <input id="search-q" type="search" name="q" [(ngModel)]="queryText"
+           placeholder="Search services, trades or professionals" enterkeyhint="search" autocomplete="off" />
+    <button qfButton type="submit" size="sm">Search</button>
+  </form>
+
+  <div class="layout">
+    <aside class="filters" [class.open]="filtersOpen()" aria-label="Filters">
+      <div class="filters-head">
+        <h2>Filters</h2>
+        <button type="button" class="close" (click)="filtersOpen.set(false)" aria-label="Close filters">
+          <qf-icon name="x" [size]="20" />
+        </button>
+      </div>
+
+      <div class="group">
+        <label for="f-category">Category</label>
+        <select id="f-category" class="qf-input" [ngModel]="filters().category" (ngModelChange)="update({ category: $event || null, service: null })" name="category">
+          <option value="">All categories</option>
+          @for (c of categories(); track c.id) {
+            <option [value]="c.slug">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="group">
+        <span class="group-label">Location</span>
+        <button type="button" class="near" [class.active]="located()" (click)="located() ? update({ lat: null, lng: null }) : nearMe()" [disabled]="location.locating()">
+          <qf-icon name="map-pin" [size]="18" />
+          {{ located() ? 'Near my location ✓' : location.locating() ? 'Finding you…' : 'Use my location' }}
+        </button>
+        @if (!located()) {
+          <select class="qf-input" aria-label="Region" [ngModel]="filters().region" (ngModelChange)="update({ region: $event || null })" name="region">
+            <option value="">All regions</option>
+            @for (r of regions; track r.value) {
+              <option [value]="r.value">{{ r.label }}</option>
+            }
+          </select>
+          <input class="qf-input" type="text" aria-label="Town or neighbourhood" placeholder="Town or neighbourhood"
+                 [(ngModel)]="localityText" name="locality" (blur)="applyLocality()" (keydown.enter)="applyLocality(); $event.preventDefault()" />
+        }
+      </div>
+
+      <div class="group">
+        <span class="group-label" id="price-label">Price (GH₵)</span>
+        <div class="price-row" role="group" aria-labelledby="price-label">
+          <input class="qf-input" type="number" min="0" inputmode="numeric" placeholder="Min" aria-label="Minimum price"
+                 [(ngModel)]="minPrice" name="min_price" (blur)="applyPrices()" (keydown.enter)="applyPrices(); $event.preventDefault()" />
+          <span aria-hidden="true">–</span>
+          <input class="qf-input" type="number" min="0" inputmode="numeric" placeholder="Max" aria-label="Maximum price"
+                 [(ngModel)]="maxPrice" name="max_price" (blur)="applyPrices()" (keydown.enter)="applyPrices(); $event.preventDefault()" />
+        </div>
+        <p class="hint">Quote-only services have no listed price, so they're hidden when you set a price.</p>
+      </div>
+
+      <div class="group">
+        <label for="f-pricing">Pricing</label>
+        <select id="f-pricing" class="qf-input" [ngModel]="filters().pricing_model" (ngModelChange)="update({ pricing_model: $event || null })" name="pricing_model">
+          <option value="">Any pricing</option>
+          @for (m of pricingModels; track m.value) {
+            <option [value]="m.value">{{ m.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="group">
+        <label for="f-rating">Rating</label>
+        <select id="f-rating" class="qf-input" [ngModel]="filters().min_rating" (ngModelChange)="update({ min_rating: $event || null })" name="min_rating">
+          @for (r of ratings; track r.value) {
+            <option [value]="r.value">{{ r.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="group">
+        <label class="qf-switch">
+          <input type="checkbox" role="switch" [ngModel]="filters().accepting" (ngModelChange)="update({ accepting: $event || null })" name="accepting" />
+          Taking new bookings
+        </label>
+      </div>
+
+      <button qfButton variant="primary" block type="button" class="mobile-only" (click)="filtersOpen.set(false)">
+        Show {{ count() ?? '' }} results
+      </button>
+    </aside>
+
+    <section class="results" aria-labelledby="results-heading" aria-live="polite">
+      <div class="results-head">
+        <div>
+          <h1 id="results-heading">{{ heading() }}</h1>
+          <p class="count">
+            @if (count() !== null) {
+              {{ count() }} {{ count() === 1 ? 'service' : 'services' }}
+            } @else {
+              Searching…
+            }
+          </p>
+        </div>
+        <div class="controls">
+          <button type="button" class="filters-toggle" (click)="filtersOpen.set(true)">
+            <qf-icon name="dashboard" [size]="18" /> Filters
+            @if (filterCount()) {
+              <span class="badge">{{ filterCount() }}</span>
+            }
+          </button>
+          <label class="sort">
+            <span class="qf-visually-hidden">Sort by</span>
+            <select class="qf-input" [ngModel]="activeSort()" (ngModelChange)="update({ sort: $event })" name="sort">
+              @for (o of sortOptions(); track o.value) {
+                <option [value]="o.value">{{ o.label }}</option>
+              }
+            </select>
+          </label>
+        </div>
+      </div>
+
+      @if (chips().length) {
+        <ul class="chips" aria-label="Active filters">
+          @for (chip of chips(); track chip.key) {
+            <li>
+              <button type="button" (click)="remove(chip)" [attr.aria-label]="'Remove filter: ' + chip.label">
+                {{ chip.label }} <qf-icon name="x" [size]="14" />
+              </button>
+            </li>
+          }
+          <li><button type="button" class="clear" (click)="clearAll()">Clear all</button></li>
+        </ul>
+      }
+
+      @if (error(); as message) {
+        <qf-alert tone="danger" title="Search didn't work">{{ message }}</qf-alert>
+      } @else if (results().length) {
+        <ul class="grid">
+          @for (item of results(); track item.id) {
+            <li><qf-offering-card [item]="item" /></li>
+          }
+        </ul>
+        @if (hasMore()) {
+          <div class="more">
+            <button qfButton variant="secondary" type="button" [loading]="loading()" (click)="loadMore()">
+              Show more services
+            </button>
+          </div>
+        }
+      } @else if (loading()) {
+        <ul class="grid" aria-hidden="true">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <li><qf-skeleton height="330px" radius="var(--qf-radius-lg)" /></li>
+          }
+        </ul>
+      } @else {
+        <qf-empty-state
+          icon="search"
+          title="No services match"
+          [description]="filters().q ? 'Try different words, fewer filters, or a wider area.' : 'Try removing a filter or searching a wider area.'"
+        >
+          @if (filterCount()) {
+            <button qfButton variant="secondary" type="button" (click)="clearAll()">Clear filters</button>
+          } @else {
+            <a qfButton variant="secondary" routerLink="/">Back to home</a>
+          }
+        </qf-empty-state>
+      }
+    </section>
+  </div>
+</div>
+
+@if (filtersOpen()) {
+  <div class="scrim" (click)="filtersOpen.set(false)" aria-hidden="true"></div>
+}

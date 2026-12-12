@@ -214,6 +214,14 @@ EMAIL_CONFIG = env.email("EMAIL_URL", default="consolemail://")
 vars().update(EMAIL_CONFIG)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Quickfix <no-reply@quickfix.local>")
 
+# ------------------------------------------------------------------- maps
+# Google Maps Platform (docs/decisions/0004). Both are optional: without them discovery
+# works by region and maps are hidden. The browser key is public by design and must be
+# restricted to the site's HTTP referrers in Google Cloud; the server key is secret and
+# restricted to the Geocoding API.
+GOOGLE_MAPS_BROWSER_KEY = env("GOOGLE_MAPS_BROWSER_KEY", default="")
+GOOGLE_MAPS_SERVER_KEY = env("GOOGLE_MAPS_SERVER_KEY", default="")
+
 # Public URL of the Angular app, used to build links in emails.
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:4200").rstrip("/")
 

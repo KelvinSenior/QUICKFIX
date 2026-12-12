@@ -18,6 +18,11 @@ class ServiceCategory(BaseModel):
     icon = models.CharField(
         max_length=40, blank=True, help_text="Icon name used by the web app, e.g. 'zap'."
     )
+    image = models.ImageField(
+        upload_to="categories/",
+        blank=True,
+        help_text="Licensed photo shown on category and service cards (landscape, 1600 px).",
+    )
     is_active = models.BooleanField(default=True)
     sort_order = models.PositiveSmallIntegerField(default=0)
 

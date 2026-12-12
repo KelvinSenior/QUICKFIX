@@ -18,17 +18,21 @@ MAX_PRICE = Decimal("100000")
 
 # ----------------------------------------------------------------------- catalogue
 class CategoryRefSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+
     class Meta:
         model = ServiceCategory
-        fields = ["id", "name", "slug", "icon"]
+        fields = ["id", "name", "slug", "icon", "image"]
+
+    def get_image(self, obj: ServiceCategory) -> str | None:
+        return media_url(obj.image)
 
 
-class CategorySerializer(serializers.ModelSerializer):
+class CategorySerializer(CategoryRefSerializer):
     service_count = serializers.IntegerField(read_only=True)
 
-    class Meta:
-        model = ServiceCategory
-        fields = ["id", "name", "slug", "description", "icon", "service_count"]
+    class Meta(CategoryRefSerializer.Meta):
+        fields = [*CategoryRefSerializer.Meta.fields, "description", "service_count"]
 
 
 class ServiceRefSerializer(serializers.ModelSerializer):
@@ -178,4 +182,104 @@ class ProOfferingSerializer(serializers.ModelSerializer):
                 )
         if not self.instance and "duration_minutes" not in attrs:
             attrs["duration_minutes"] = attrs["service"].default_duration_minutes
+        return attrs
+
+
+# ------------------------------------------------------------------------ discovery
+class SearchResultSerializer(OfferingSummarySerializer):
+    """An offering in search results, with its professional and distance (if known)."""
+
+    professional = serializers.SerializerMethodField()
+    distance_km = serializers.SerializerMethodField()
+
+    class Meta(OfferingSummarySerializer.Meta):
+        fields = [*OfferingSummarySerializer.Meta.fields, "professional", "distance_km"]
+        read_only_fields = fields
+
+    def get_professional(self, obj: ProfessionalService) -> dict:
+        from apps.professionals.serializers import ProfessionalCardSerializer
+
+        return ProfessionalCardSerializer(obj.professional).data
+
+    def get_distance_km(self, obj: ProfessionalService) -> float | None:
+        distance = getattr(obj, "distance_km", None)
+        return round(distance, 1) if distance is not None else None
+
+
+class CategoryListingSerializer(CategorySerializer):
+    offering_count = serializers.IntegerField(read_only=True)
+
+    class Meta(CategorySerializer.Meta):
+        fields = [*CategorySerializer.Meta.fields, "offering_count"]
+
+
+class PopularServiceSerializer(serializers.ModelSerializer):
+    category = CategoryRefSerializer()
+    offering_count = serializers.IntegerField()
+    from_price = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
+    currency = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Service
+        fields = ["id", "name", "slug", "category", "offering_count", "from_price", "currency"]
+        read_only_fields = fields
+
+    def get_currency(self, obj: Service) -> str:
+        return "GHS"
+
+
+class SearchQuerySerializer(serializers.Serializer):
+    """Validates search query parameters; anything unknown is ignored."""
+
+    q = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+    category = serializers.SlugField(required=False, allow_blank=True, default="")
+    service = serializers.SlugField(required=False, allow_blank=True, default="")
+    region = serializers.ChoiceField(choices=[], required=False, allow_blank=True, default="")
+    locality = serializers.CharField(max_length=120, required=False, allow_blank=True, default="")
+    min_price = serializers.DecimalField(
+        max_digits=10, decimal_places=2, min_value=0, required=False, allow_null=True, default=None
+    )
+    max_price = serializers.DecimalField(
+        max_digits=10, decimal_places=2, min_value=0, required=False, allow_null=True, default=None
+    )
+    pricing_model = serializers.ChoiceField(
+        choices=PricingModel.choices, required=False, allow_blank=True, default=""
+    )
+    min_rating = serializers.DecimalField(
+        max_digits=3,
+        decimal_places=2,
+        min_value=0,
+        max_value=5,
+        required=False,
+        allow_null=True,
+        default=None,
+    )
+    accepting = serializers.BooleanField(required=False, default=False)
+    lat = serializers.FloatField(
+        min_value=-90, max_value=90, required=False, allow_null=True, default=None
+    )
+    lng = serializers.FloatField(
+        min_value=-180, max_value=180, required=False, allow_null=True, default=None
+    )
+    sort = serializers.ChoiceField(choices=[], required=False, allow_blank=True, default="")
+
+    def __init__(self, *args, **kwargs):
+        from apps.locations.regions import Region
+
+        from .search import SORTS
+
+        super().__init__(*args, **kwargs)
+        self.fields["region"].choices = Region.choices
+        self.fields["sort"].choices = [(s, s) for s in SORTS]
+
+    def validate(self, attrs: dict) -> dict:
+        if (attrs["lat"] is None) != (attrs["lng"] is None):
+            raise serializers.ValidationError({"lat": ["Send both lat and lng, or neither."]})
+        low, high = attrs["min_price"], attrs["max_price"]
+        if low is not None and high is not None and low > high:
+            raise serializers.ValidationError(
+                {"min_price": ["The minimum price is higher than the maximum."]}
+            )
+        attrs["q"] = " ".join(attrs["q"].split())
+        attrs["locality"] = attrs["locality"].strip()
         return attrs

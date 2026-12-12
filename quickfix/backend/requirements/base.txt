@@ -13,3 +13,4 @@ Pillow==13.0.0
 celery[redis]==5.7.0
 uvicorn[standard]==0.56.0
 gunicorn==27.0.1
+httpx==0.29.0

@@ -85,6 +85,17 @@ On Windows, Celery's default worker pool doesn't work natively. Run the worker i
 
 Emails print to the backend and worker logs in development (`EMAIL_URL=consolemail://`).
 
+## Optional integrations
+
+| Setting in `.env` | What it enables | Without it |
+|---|---|---|
+| `GOOGLE_MAPS_SERVER_KEY` | Geocoding of professionals' service areas, so customers can search by distance. Enable only the **Geocoding API** on this key and restrict it to your server's IP. | Areas have no coordinates; search works by region and locality. Seed data includes coordinates. |
+| `GOOGLE_MAPS_BROWSER_KEY` | Maps in the web app (used from Phase 5). Enable the **Maps JavaScript API** and restrict the key to your site's HTTP referrers. | Maps are hidden. |
+
+After changing keys, run `docker compose up -d backend worker` to reload them.
+
+**Category photos:** upload a licensed landscape photo (about 1600 px wide) for each category in the Django admin, under *Service categories*. Until then, the app shows branded gradients.
+
 ## Repository layout
 
 ```
